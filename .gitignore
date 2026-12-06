@@ -1,0 +1,18 @@
+# Lean / Lake build artifacts
+.lake/
+build/
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Python cache
+__pycache__/
+*.py[cod]
