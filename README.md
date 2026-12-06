@@ -1,5 +1,6 @@
 # Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24898560.svg)](https://doi.org/10.5281/zenodo.24898560)
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.33.1-blue?logo=lean&logoColor=white)](https://lean-lang.org/)
 [![Sorries](https://img.shields.io/badge/sorry-0-brightgreen)](#overview)
 [![CI](https://github.com/ayame-aqua/bayesian-security-games/actions/workflows/ci.yml/badge.svg)](https://github.com/ayame-aqua/bayesian-security-games/actions/workflows/ci.yml)
