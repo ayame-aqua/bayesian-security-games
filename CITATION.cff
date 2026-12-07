@@ -3,7 +3,7 @@ message: "If you use this software or formalization, please cite it using the me
 type: software
 title: "Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games"
 version: 1.0.0
-doi: 10.5281/zenodo.24898560
+doi: 10.5281/zenodo.24898559
 date-released: "2026-12-07"
 license: Apache-2.0
 authors:
