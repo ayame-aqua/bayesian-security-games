@@ -1,7 +1,7 @@
 {
   "title": "Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games: Lean 4 Formalization and Verification Suite",
   "upload_type": "software",
-  "description": "Companion Lean 4 (v4.33.1, Mathlib) formalization (17 machine-checked declarations with zero sorry), exact rational/floating-point verification scripts, and LaTeX manuscript for 'Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games'.",
+  "description": "Companion Lean 4 (v4.33.1, Mathlib) formalization (22 machine-checked declarations with zero sorry), exact rational and 60-digit dual central-path verification scripts, and LaTeX manuscript for 'Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games'.",
   "creators": [
     {
       "name": "Tang, Lewis",

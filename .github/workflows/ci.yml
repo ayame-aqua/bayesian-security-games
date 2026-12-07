@@ -24,10 +24,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install numpy
-        run: pip install numpy
-      - name: Run exact Fraction & homotopy/central-path verifiers
+      - name: Install numpy and mpmath
+        run: pip install numpy mpmath
+      - name: Run exact Fraction, homotopy, and dual central-path verifiers
         run: |
           python scripts/verify_exact_rational_Gd.py
           python scripts/verify_exp_security_game.py
+          python scripts/verify_polytime_rank1_plus_col.py
+          python scripts/test_true_norm_ipm.py
+          python scripts/certify_exact_theorem74.py
+          python scripts/certify_alg_lcp_central_path.py
           python scripts/certify_Hd_theorem6.py

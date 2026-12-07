@@ -1,20 +1,28 @@
+"""
+Head-to-head comparison on the LITERAL exponential homotopy family G_d
+(Section 4.2: C_byp = -2^d, D = 2^{d+2}, eps = 1 / (32 m * 2^d * D^2), exact 0-cost edges)
+at both the bidirectional integer midpoint budget r = d + 1 = m / 2 and r = m - 1:
+  - Exact two-phase lambda-homotopy (Algorithm 1): grows as Theta(2^d) pivots;
+  - Adaptive M-matrix entropic log-barrier IPM: solves G_d in O(d) outer steps.
+"""
+
+import os
+import sys
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from verify_exact_rational_Gd import build_literal_Gd_rational
+from verify_exp_security_game import solve_two_phase_homotopy_exact
+
+
 def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
-    """
-    Predictor-Corrector M-Matrix Central-Path IPM using the TRUE active softmax step norm:
-      Instead of max_th b_{th, t} (which includes dead types with X_{th, t} = 0!),
-      compute the actual change in log-probabilities on active entries:
-        dlogX_{th, t} = -(b_{th, t} dc_t)/eta + sum_s X_{th, s} (b_{th, s} dc_s)/eta
-      Only entries with X_{th, t} > 1e-12 (or newly activating entries where logX + dlogX > -10) matter!
-      Even simpler & 100% exact: measure max_{th} || X_th * dlogX_th ||_1 (total variation step of X_th)
-      AND max_{th, t: X_{th,t} > 1e-8} |dlogX_{th, t}|, AND barrier step |dc_t| / min(c_t, 1-c_t)!
-    """
     k, m = a.shape
     w_scale = float(np.mean(w))
     w_n = w / w_scale
     ab_scale = float(np.max(b))
-    a_n = a / ab_scale
+    # Shift row baseline out of a so float64 retains full 53-bit precision on O(eps) gaps
+    a_shift = a - np.max(a, axis=1, keepdims=True)
+    a_n = a_shift / ab_scale
     b_n = b / ab_scale
 
     eta = max(10.0, float(np.max(np.abs(a_n))) * 2.0)
@@ -26,7 +34,7 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         U = (a_n - b_n * c_v[None, :]) / eta_v
         U_max = U.max(axis=1, keepdims=True)
         logX_raw = U - U_max
-        expU = np.exp(logX_raw)
+        expU = np.exp(np.maximum(logX_raw, -700.0))
         Z = expU.sum(axis=1, keepdims=True)
         X = expU / Z
         logX = logX_raw - np.log(Z)
@@ -39,7 +47,7 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
     def build_M(c_v, X, eta_v):
         pbX = p[:, None] * b_n * X
         Jcc = -(X.T @ pbX) / eta_v
-        diag_add = pbX.sum(axis=0) / eta_v + eta_v * (1.0 / ((1.0 - c_v)**2) + 1.0 / (c_v**2))
+        diag_add = pbX.sum(axis=0) / eta_v + eta_v * (1.0 / ((1.0 - c_v) ** 2) + 1.0 / (c_v ** 2))
         Jcc[np.arange(m), np.arange(m)] += diag_add
         M = np.zeros((m + 1, m + 1))
         M[:m, :m] = Jcc
@@ -49,13 +57,15 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
 
     def correct(c_v, lam_v, eta_v):
         its = 0
-        for _ in range(30):
+        for _ in range(40):
             F, G, X, logX = eval_FG(c_v, lam_v, eta_v)
             if max(float(np.max(np.abs(F))), abs(G)) < 1e-11:
                 return c_v, lam_v, X, logX, its, True
             its += 1
             M = build_M(c_v, X, eta_v)
-            rhs = np.empty(m + 1); rhs[:m] = -F; rhs[m] = -G
+            rhs = np.empty(m + 1)
+            rhs[:m] = -F
+            rhs[m] = -G
             try:
                 sol = np.linalg.solve(M, rhs)
             except np.linalg.LinAlgError:
@@ -63,13 +73,16 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
             dc, dlam = sol[:m], sol[m]
             alpha = 1.0
             for t in range(m):
-                if dc[t] < 0: alpha = min(alpha, 0.9 * c_v[t] / (-dc[t]))
-                elif dc[t] > 0: alpha = min(alpha, 0.9 * (1.0 - c_v[t]) / dc[t])
-            f0 = float(np.sum(F**2) + G**2)
-            for _ in range(20):
-                cn = c_v + alpha * dc; ln = lam_v + alpha * dlam
+                if dc[t] < 0:
+                    alpha = min(alpha, 0.9 * c_v[t] / (-dc[t]))
+                elif dc[t] > 0:
+                    alpha = min(alpha, 0.9 * (1.0 - c_v[t]) / dc[t])
+            f0 = float(np.sum(F ** 2) + G ** 2)
+            for _ in range(25):
+                cn = c_v + alpha * dc
+                ln = lam_v + alpha * dlam
                 Fn, Gn, _, _ = eval_FG(cn, ln, eta_v)
-                ft = float(np.sum(Fn**2) + Gn**2)
+                ft = float(np.sum(Fn ** 2) + Gn ** 2)
                 if ft < f0 * (1.0 - 1e-4 * alpha) or ft < 1e-24:
                     c_v, lam_v = cn, ln
                     break
@@ -89,7 +102,8 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         L_logX = X * (logX - mean_logX)
         eta_dF = (p @ L_logX) + eta * (1.0 / (1.0 - c) - 1.0 / c)
         M = build_M(c, X, eta)
-        rhs = np.zeros(m + 1); rhs[:m] = -eta_dF
+        rhs = np.zeros(m + 1)
+        rhs[:m] = -eta_dF
         try:
             tan = np.linalg.solve(M, rhs)
         except np.linalg.LinAlgError:
@@ -97,13 +111,9 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         dc_unit = -tan[:m]
         dlam_unit = -tan[m]
 
-        # TRUE active softmax curvature:
-        # Under delta, dU = -(b_n * dc_unit)/eta + (-logX) * 1? Wait: eta -> (1-delta)*eta also rescales U by +delta*U!
-        # Full d(logX)/d(-log eta) = -(b_n * dc_unit)/eta - (logX - mean_logX)!
         dU_c = -(b_n * dc_unit[None, :]) / eta
         mean_dUc = np.sum(X * dU_c, axis=1, keepdims=True)
         dlogX_tot = (dU_c - mean_dUc) + (logX - mean_logX)
-        # Measure active change weighted by sqrt(X) or on X > 1e-6:
         kappa_soft = float(np.max(np.sum(X * np.abs(dlogX_tot), axis=1)))
         kappa_bar = float(np.max(np.abs(dc_unit) / np.minimum(c, 1.0 - c)))
         kappa = max(kappa_soft, kappa_bar, 1e-12)
@@ -123,8 +133,10 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
 
     return c, X, lam * w_scale, outer_steps, tot_newt, max_kappa
 
+
 def bne_error(r, w, p, a, b, c, X, lam):
-    U = a - b * c[None, :]
+    a_shift = a - np.max(a, axis=1, keepdims=True)
+    U = a_shift - b * c[None, :]
     vmax = U.max(axis=1)
     att_err = float(np.max(X * (vmax[:, None] - U)))
     g = w * (p @ X)
@@ -132,54 +144,38 @@ def bne_error(r, w, p, a, b, c, X, lam):
     bud_err = abs(float(c.sum() - r))
     return max(att_err, def_err, bud_err)
 
-if __name__ == '__main__':
-    print("=== TRUE-NORM Adaptive M-Matrix IPM on EXTREME-SLOPE Games (b, w, p in [1, 10^4]) ===")
-    rng = np.random.default_rng(2026)
-    for (m, k) in [(6, 6), (10, 12), (20, 25), (40, 45), (60, 60)]:
-        errs, osts, nits, kaps = [], [], [], []
-        for trial in range(5):
-            r = m // 2
-            w = np.exp(rng.uniform(0, 9, size=m))   # up to ~8000!
-            p = np.exp(rng.uniform(0, 9, size=k)); p /= p.sum()
-            b = np.exp(rng.uniform(0, 9, size=(k, m)))
-            a = b * rng.uniform(0.2, 0.8, size=(1, m)) + rng.uniform(-1, 1, size=(k, m))
-            c, X, lam, ost, nit, kap = solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-6)
-            errs.append(bne_error(r, w, p, a, b, c, X, lam))
-            osts.append(ost); nits.append(nit); kaps.append(kap)
-        print(f"  m={m:2d}, k={k:2d}: MAX BNE err = {max(errs):.2e} | outer={int(np.median(osts)):3d}/{max(osts):3d} | Newton={int(np.median(nits)):3d}/{max(nits):3d} | max_kappa={max(kaps):6.2f}")
 
-    # Test on G_d (d=1..9) cleanly (self-contained, no external imports):
-    def build_exp_game_clean(d):
-        edges = [(0, 1, 1, 1)]
-        for kk in range(1, d + 1):
-            sp, tp = 2*(kk-1), 2*(kk-1)+1
-            sc, tc = 2*kk, 2*kk+1
-            C = 1 << (kk - 1); M = 1 << kk
-            edges.extend([(sc, sp, C, 0), (tp, tc, C, 0), (sc, tp, C, M), (sp, tc, C, M)])
-        n_verts = 2*d + 2; S = 2*d; T = 2*d + 1; F = 1 << d
-        all_edges = [(u, v, cap, (0.001 if cost == 0 else float(cost)), 0.0) for (u, v, cap, cost) in edges]
-        all_edges.append((S, T, F, -0.5, float(1 << (d + 1))))
-        m = n_verts; k = len(all_edges)
-        raw_p = np.array([e[2] for e in all_edges], dtype=float)
-        raw_q = np.zeros(m, dtype=float)
-        for (u, v, cap, _, _) in all_edges: raw_q[u] += cap
-        raw_q[S] -= F; raw_q[T] += F
-        tot = raw_p.sum()
-        p = raw_p / tot; q = raw_q / tot; w = 1.0 / q
-        eps = 1.0 / (50.0 * (m**2) * (1 << (d + 2)))
-        M_big = float(1 << (d + 4))
-        a = np.full((k, m), 10.0 - eps * M_big, dtype=float)
-        b = np.ones((k, m), dtype=float)
-        for idx, (u, v, cap, C_e, D_e) in enumerate(all_edges):
-            a[idx, u] = 10.0; b[idx, u] = 1.0
-            a[idx, v] = 10.0 - eps * C_e; b[idx, v] = 1.0 + eps * D_e
-        return m - 1, w, p, a, b
+def build_literal_Gd_float(d):
+    m, k, w_q, p_q, a_q, b_q, eps_q, *_ = build_literal_Gd_rational(d)
+    w = np.array([float(v) for v in w_q], dtype=float)
+    p = np.array([float(v) for v in p_q], dtype=float)
+    a = np.array([[float(v) for v in row] for row in a_q], dtype=float)
+    b = np.array([[float(v) for v in row] for row in b_q], dtype=float)
+    return m, k, w, p, a, b, float(eps_q)
 
-    print("\n=== TRUE-NORM Adaptive M-Matrix IPM on EXPONENTIAL HOMOTOPY FAMILY G_d (d=1..9) ===")
+
+if __name__ == "__main__":
+    print("=== LITERAL G_d COMPARISON (r = d + 1 midpoint & r = m - 1): EXACT HOMOTOPY vs. M-MATRIX IPM ===")
     for d in range(1, 10):
-        r, w, p, a, b = build_exp_game_clean(d)
-        m = len(w)
-        eps = 1.0 / (50.0 * (m**2) * (1 << (d + 2)))
-        c, X, lam, ost, nit, kap = solve_ipm_true_norm(r, w, p, a, b, eta_end=max(1e-10, eps * 1e-2))
-        err = bne_error(r, w, p, a, b, c, X, lam)
-        print(f"  d={d} (m={m:2d}): Homotopy > {2*(1<<d):4d} | True-Norm IPM: outer={ost:3d}, Newton={nit:3d}, max_kappa={kap:5.2f} | BNE err={err:.2e}")
+        m, k, w_q, p_q, a_q, b_q, *_ = build_literal_Gd_rational(d)
+        _, _, w, p, a, b, eps = build_literal_Gd_float(d)
+        r_mid = d + 1
+        r_full = m - 1
+        if d <= 8:
+            tp_mid, cp_mid, _, _, _ = solve_two_phase_homotopy_exact(m, k, w_q, p_q, a_q, b_q, r_mid)
+            tp_full, cp_full, _, _, _ = solve_two_phase_homotopy_exact(m, k, w_q, p_q, a_q, b_q, r_full)
+            hom_str = f"mid={tp_mid:3d}({cp_mid:3d}), full={tp_full:3d}({cp_full:3d})"
+        else:
+            tp_full, cp_full, _, _, _ = solve_two_phase_homotopy_exact(m, k, w_q, p_q, a_q, b_q, r_full)
+            tp_mid, cp_mid, _, _, _ = solve_two_phase_homotopy_exact(m, k, w_q, p_q, a_q, b_q, r_mid)
+            hom_str = f"mid={tp_mid:3d}({cp_mid:3d}), full={tp_full:4d}({cp_full:4d})"
+
+        c, X, lam, ost, nit, kap = solve_ipm_true_norm(r_mid, w, p, a, b, eta_end=1e-8)
+        err = bne_error(r_mid, w, p, a, b, c, X, lam)
+        c2, X2, lam2, ost2, nit2, kap2 = solve_ipm_true_norm(r_full, w, p, a, b, eta_end=1e-8)
+        err2 = bne_error(r_full, w, p, a, b, c2, X2, lam2)
+        print(
+            f"  d={d} (m={m:2d}): Homotopy [{hom_str}] | "
+            f"IPM(r=d+1): out={ost:2d}, Newt={nit:3d}, kap={kap:4.2f}, err={err:.2e} | "
+            f"IPM(r=m-1): out={ost2:2d}, Newt={nit2:3d}, kap={kap2:4.2f}, err={err2:.2e}"
+        )

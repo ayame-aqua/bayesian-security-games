@@ -133,7 +133,7 @@ def eval_system(G, ev, x, lam, truncate=True):
     Evaluate EXACT full-game central-path residual F (all m_non non-slack targets +
     exact slack target residual) and budget residual g, plus exact Jacobian in affine
     coordinates where x[z_last] = 1 - c_{z_last}.
-    Includes exact non-incident softmax terms (a = -50, b = 1) on ALL m = 16d+60 targets!
+    Includes exact non-incident softmax terms (a = -2^{4d+32}, b = 1) on ALL m = 16d+60 targets!
     """
     m_non = G["m_non"]
     K_sl = G["K_sl"]
@@ -142,6 +142,7 @@ def eval_system(G, ev, x, lam, truncate=True):
     q_red = G["q_red"]
     p_sl = G["p_sl"]
     types = G["types"]
+    a_bad = -mp.mpf(1 << (4 * G["d"] + 32))
 
     # Recover exact c and 1-c on reduced coordinates
     c = [x[t] for t in range(n_red)]
@@ -175,9 +176,9 @@ def eval_system(G, ev, x, lam, truncate=True):
                 b_vec.append(b_t)
             else:
                 if t == z_last:
-                    u_t = (mp.mpf(-51) + x[z_last]) / ev
+                    u_t = ((a_bad - mp.mpf(1)) + x[z_last]) / ev
                 else:
-                    u_t = (mp.mpf(-50) - c[t]) / ev
+                    u_t = (a_bad - c[t]) / ev
                 u.append(u_t)
                 b_vec.append(mp.mpf(1))
         umax = max(u)
@@ -204,11 +205,11 @@ def eval_system(G, ev, x, lam, truncate=True):
     u_sl = []
     for t in range(m_non):
         if t == z_last:
-            u_sl.append((mp.mpf(-51) + x[z_last]) / ev)
+            u_sl.append(((a_bad - mp.mpf(1)) + x[z_last]) / ev)
         else:
-            u_sl.append((mp.mpf(-50) - c[t]) / ev)
+            u_sl.append((a_bad - c[t]) / ev)
     u_own = (mp.mpf(10) - c[m_non]) / ev
-    u_other_sl = (mp.mpf(-50) - c[m_non]) / ev
+    u_other_sl = (a_bad - c[m_non]) / ev
     umax = max(max(u_sl), u_own, u_other_sl)
     du_non = [u_sl[t] - umax for t in range(m_non)]
     du_own = u_own - umax
