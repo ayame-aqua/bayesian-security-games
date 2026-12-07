@@ -4,11 +4,11 @@ Released under Apache 2.0 license.
 
 Formal verification of structural, algorithmic, and obstruction theorems for
 Bayesian Simple Security Games (Conitzer, arXiv:2610.08796):
-  - Theorem 1: Global λ-Monotonicity and Budget Antitonicity
-  - Theorem 2: Cycle Potential Monotonicity for Exact Two-Phase λ-Homotopy
-  - Theorem 3: Explicit 2^d-Flip Exponential Homotopy Family G_d (for ALL d : ℕ)
-  - Theorem 5: M-Matrix L1-Accretivity, Nonsingularity, and Exponential P_*(κ) Obstruction
-  - Theorem 6 (Core Lemma): Convex Log-Barrier Subgradient Inequality
+  - Theorem 2.2 / Corollary 2.3: Global λ-Monotonicity and Budget Antitonicity
+  - Theorem 3.1: Cycle Potential Monotonicity for Exact Two-Phase λ-Homotopy
+  - Theorems 4.2 & 4.3: Explicit 2^d-Flip Exponential Homotopy Family G_d & Branch-Selection-Free Universal Support-Flip Lower Bound (for ALL d : ℕ)
+  - Theorem 6.1: M-Matrix L1-Accretivity, Nonsingularity, and Exponential P_*(κ) Obstruction
+  - Lemma 7.3, Theorems 7.4 & 7.7, Corollaries 7.5 & 7.8: Convex Log-Barrier Subgradient, Stage-1 Mod-4 Potentials, Central-Path TV, and Non-Skipping IPM Iteration Lower Bounds
 -/
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -89,9 +89,9 @@ theorem IsLambdaBNE.toIsBayesNash {m k : ℕ} {G : SecurityGame m k} {lam r : �
   hatk_br := h.hatk_br
   hdef_br := fun t s ht hs => le_trans (h.hdef_hi s hs) (h.hdef_lo t ht)
 
-/-! ## Section 2: Theorem 1 — Global Monotonicity in `λ` -/
+/-! ## Section 2: Theorem 2.2 — Global Monotonicity in `λ` -/
 
-/-- **Theorem 1 (Global Monotonicity)**: For every valid Bayesian simple security game `G`,
+/-- **Theorem 2.2 (Global Monotonicity)**: For every valid Bayesian simple security game `G`,
 if `lam₁ < lam₂` and `(c₁, x₁)`, `(c₂, x₂)` are `λ₁`- and `λ₂`-equilibria respectively,
 then `c₂ t ≤ c₁ t` holds component-wise for every target `t`. -/
 theorem lambda_monotonicity {m k : ℕ} (G : SecurityGame m k)
@@ -177,14 +177,14 @@ theorem lambda_budget_antitone {m k : ℕ} (G : SecurityGame m k)
     ∑ t, c₂ t ≤ ∑ t, c₁ t :=
   Finset.sum_le_sum fun t _ => lambda_monotonicity G h₁ h₂ hlam t
 
-/-! ## Section 3: Theorem 2 — Cycle Potential Monotonicity -/
+/-! ## Section 3: Theorem 3.1 — Cycle Potential Monotonicity -/
 
 /-- Log-slope potential `Ψ(f) = ∑_{θ, t} f_{θ, t} * log(b_{θ, t})` over `ℝ`. -/
 noncomputable def cyclePotential {m k : ℕ} (b : Fin k → Fin m → ℝ)
     (f : Fin k → Fin m → ℝ) : ℝ :=
   ∑ θ : Fin k, ∑ t : Fin m, f θ t * Real.log (b θ t)
 
-/-- **Theorem 2 (Cycle Potential Monotonicity)**: Pushing `δ > 0` around a contracting cycle
+/-- **Theorem 3.1 (Cycle Potential Monotonicity)**: Pushing `δ > 0` around a contracting cycle
 `(θ_i, t_i⁺, t_i⁻)` of length `L` with `∏_i b_{θ_i, t_i⁺} < ∏_i b_{θ_i, t_i⁻}` strictly
 decreases the log-slope potential `Ψ`. -/
 theorem cycle_potential_strict_decrease {L : ℕ}
@@ -208,7 +208,7 @@ theorem cycle_potential_strict_decrease {L : ℕ}
   rw [hsum_eq]
   exact mul_neg_of_pos_of_neg hδ (sub_neg.mpr hlog_lt)
 
-/-! ## Section 4: Theorem 3 — Explicit `2^d`-Flip Exponential Homotopy Family `G_d` (for ALL `d : ℕ`) -/
+/-! ## Section 4: Theorems 4.2 & 4.3 — Explicit `2^d`-Flip Exponential Homotopy Family `G_d` (for ALL `d : ℕ`) -/
 
 /-- Edge specification `(src, dst, cap, cost)` of the doubling network `G_d` on `2*d + 2` vertices
 and `4*d + 1` edges, defined recursively in `d`. -/
@@ -877,7 +877,7 @@ lemma expGame_defGain_eq_one (d j : ℕ) (hj : j ≤ 2 ^ d) (t : Fin (2 * d + 2)
   have hm_ne : (expTotalMass d : ℚ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr (expTotalMass_pos d))
   field_simp
 
-/-- **Theorem 3(a) (Exact Exponential Equilibrium Family)**: For EVERY `d : ℕ` and EVERY `j ≤ 2^d`,
+/-- **Theorem 4.2 (Exact Exponential Equilibrium Family)**: For EVERY `d : ℕ` and EVERY `j ≤ 2^d`,
 `(expCov d j, expAtk d j)` is an EXACT rational `1`-equilibrium of `expGame d` with strictly
 interior coverages `0 < expCov d j v < 1`. -/
 theorem expGame_exact_BNE (d j : ℕ) (hj : j ≤ 2 ^ d) :
@@ -1037,7 +1037,7 @@ theorem expGame_exact_BNE (d j : ℕ) (hj : j ≤ 2 ^ d) :
             linarith
           nlinarith
 
-/-- **Theorem 3(b) (Strictly Increasing Budgets)**: Along the `2^d + 1` exact equilibria
+/-- **Theorem 4.2(1) (Strictly Increasing Budgets)**: Along the `2^d + 1` exact equilibria
 `(expCov d j, expAtk d j)` at constant `λ = 1`, the total coverage budget `∑ v, expCov d j v`
 is strictly increasing in `j`. -/
 theorem expGame_strictly_increasing_budget (d j : ℕ) (hj : j < 2 ^ d) :
@@ -1117,7 +1117,7 @@ lemma dCost_zero (d : ℕ) : dCost d 0 = 1 := by
   | zero => rfl
   | succ d ih => simp [dCost, dEdge]; exact ih
 
-/-- **Theorem 3(c) (Single-Type `2^d`-Flip Theorem)**: The single base attacker type `θ = 0`
+/-- **Theorem 4.2(2) (Single-Type `2^d`-Flip Theorem)**: The single base attacker type `θ = 0`
 alternates deterministically between `0` and `1` on target `t = 1` across ALL `2^d + 1` equilibria! -/
 theorem expGame_base_type_flips (d j : ℕ) (hj : j ≤ 2 ^ d) :
     expAtk d j ⟨0, by omega⟩ ⟨1, by omega⟩ = if j % 2 = 0 then 0 else 1 := by
@@ -1132,7 +1132,7 @@ theorem expGame_base_type_flips (d j : ℕ) (hj : j ≤ 2 ^ d) :
   · simp [h0]
   · simp [h1]
 
-/-- **Theorem 3(d) (Rank-1 Plus Single Perturbed Entry)**: In `expGame d`, EVERY entry
+/-- **Section 4 (Rank-1 Plus Single Perturbed Entry)**: In `expGame d`, EVERY entry
 `(θ, t) ≠ (4d+1, 2d+1)` has unit slope `b θ t = 1`. -/
 theorem expGame_single_perturbed_slope (d : ℕ) (θ : Fin (4 * d + 2)) (t : Fin (2 * d + 2))
     (hne : ¬(θ.val = 4 * d + 1 ∧ t.val = 2 * d + 1)) :
@@ -1332,7 +1332,7 @@ theorem expGame_all_BNE_flip (d j : ℕ) (hj : j ≤ 2 ^ d)
           Finset.sum_le_sum fun v _ => (expCov_box d j hj v).2
       _ = ((2 * d + 2 : ℕ) : ℚ) * (13 / 16) := by simp
   obtain ⟨lam, hlam_bne⟩ := hbne.exists_isLambdaBNE (by linarith)
-  -- Step 2: Prove lam = 1 via Theorem 1 (lambda_monotonicity)!
+  -- Step 2: Prove lam = 1 via Theorem 2.2 (lambda_monotonicity)!
   have href_bne : IsLambdaBNE (expGame d) 1 (expCov d j) (expAtk d j) := expGame_exact_BNE d j hj
   have hlam_eq_one : lam = 1 := by
     by_contra hne_lam
@@ -1881,9 +1881,9 @@ theorem expGame_budget_lt_m_sub_one (d : ℕ) (hd : 2 ≤ d) (j : ℕ) (hj : j �
   have hm1_cast : ((2 * d + 1 : ℕ) : ℚ) = 2 * (d : ℚ) + 1 := by push_cast; ring
   constructor <;> linarith
 
-/-! ## Section 5: Theorem 5 — M-Matrix `L₁`-Accretivity, Nonsingularity & `P_*(κ)` Obstruction -/
+/-! ## Section 5: Theorem 6.1 — M-Matrix `L₁`-Accretivity, Nonsingularity & `P_*(κ)` Obstruction -/
 
-/-- **Theorem 5(a) (`L₁`-Accretivity of Strictly Column-Diagonally Dominant M-Matrices)**:
+/-- **Theorem 6.1(2) (`L₁`-Accretivity of Strictly Column-Diagonally Dominant M-Matrices)**:
 If `M` has nonpositive off-diagonals and positive column sums `∑ i, M i j = dbar j > 0`,
 then for EVERY vector `x : Fin m → ℝ`,
   `∑ j, dbar j * |x j| ≤ ∑ i, |∑ j, M i j * x j|`.
@@ -1953,7 +1953,7 @@ def gain2ChainAction (m : ℕ) (x : Fin m → ℝ) (i : Fin m) : ℝ :=
   ((if 0 < i.val then 2 else 0) + (if i.val + 1 < m then 1 else 0)) * x i +
   (if h : i.val + 1 < m then -2 * x ⟨i.val + 1, h⟩ else 0)
 
-/-- **Theorem 5(b) (Exponential `P_*(κ)` Obstruction on the Gain-2 Chain)**:
+/-- **Theorem 6.1(4) (Exponential `P_*(κ)` Obstruction on the Gain-2 Chain)**:
 For EVERY `m ≥ 2`, on the gain-2 chain vector `x_k = 2^(m - 1 - k) + 1`, the action `y = J x`
 satisfies `y_0 = -1`, `y_{m-1} = +1`, and `y_k = 0` for all `0 < k < m - 1`!
 Consequently, `x_0 y_0 = -(2^(m-1) + 1)` while `x_{m-1} y_{m-1} = +2`, forcing the
@@ -1992,16 +1992,16 @@ theorem gain2Chain_pStar_witness (m : ℕ) (hm : 2 ≤ m) :
     rw [hsub_prev, hsub_curr, pow_succ, pow_succ]
     ring
 
-/-! ## Section 6: Theorem 6 (Core Analytical Lemma) — Convex Log-Barrier Subgradient -/
+/-! ## Section 6: Lemma 7.3, Theorems 7.4 & 7.7, Corollaries 7.5 & 7.8 — Central-Path Oscillation & IPM Lower Bounds -/
 
 /-- The standard unit-interval log-barrier `h(c) = -log(c) - log(1 - c)`. -/
 noncomputable def logBarrier (c : ℝ) : ℝ := -Real.log c - Real.log (1 - c)
 
-/-- **Theorem 6 (Core Convex Barrier Subgradient Inequality)**:
+/-- **Lemma 7.3 (Core Convex Barrier Subgradient Inequality)**:
 For any `c, c₀ ∈ (0, 1)`,
   `logBarrier c - logBarrier c₀ ≤ (c - c₀) * (1 / (1 - c) - 1 / c)`.
 This is the exact non-negativity/upper-bound step (`-η (c - c₀) h'(c) ≤ η (h(c₀) - h(c))`)
-that eliminates barrier blowup near `{0, 1}` in the Gibbs–barrier proof of Theorem 6. -/
+that eliminates barrier blowup near `{0, 1}` in the Gibbs–barrier proof of Lemma 7.3 / Theorem 7.4. -/
 theorem logBarrier_convex_subgradient {c c₀ : ℝ}
     (hc0 : 0 < c) (hc1 : c < 1) (h0 : 0 < c₀) (h1 : c₀ < 1) :
     logBarrier c - logBarrier c₀ ≤ (c - c₀) * (1 / (1 - c) - 1 / c) := by
@@ -2022,7 +2022,7 @@ theorem logBarrier_convex_subgradient {c c₀ : ℝ}
   unfold logBarrier
   linarith
 
-/-- **Theorem 6 (Total Variation Lower Bound from Alternating Checkpoints)**:
+/-- **Theorem 7.4 (Total Variation Lower Bound from Alternating Checkpoints)**:
 If a path `f : Fin (N + 1) → ℝ` alternates within tolerance `δ` of `0` (even indices) and `1`
 (odd indices), then its discrete total variation is at least `(1 - 2*δ) * N`. -/
 theorem central_path_TV_from_alternation (N : ℕ) (f : Fin (N + 1) → ℝ) (δ : ℝ)
