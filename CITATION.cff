@@ -11,6 +11,7 @@ authors:
     given-names: Lewis
     affiliation: Independent Researcher
     email: ayameaqua.lewis.tang@gmail.com
+    orcid: "https://orcid.org/0009-0001-0766-0074"
 repository-code: "https://github.com/ayame-aqua/bayesian-security-games"
 keywords:
   - Bayesian security games
