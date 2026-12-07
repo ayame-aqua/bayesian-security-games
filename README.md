@@ -56,5 +56,10 @@ python scripts/certify_exact_theorem74.py
 python scripts/certify_Hd_theorem6.py
 ```
 
+## Citation & Permanent DOI
+
+- **Permanent Concept DOI (always resolves to the latest released paper & formalization):** [`10.5281/zenodo.24898559`](https://doi.org/10.5281/zenodo.24898559)
+- Publishing any new GitHub Release (via GitHub Releases UI, pushing a `v*` tag, or running the **Release Paper & Sync Zenodo DOI** workflow) automatically archives the updated snapshot + compiled PDF and binds `10.5281/zenodo.24898559` to the newest release.
+
 ## License
 Apache-2.0

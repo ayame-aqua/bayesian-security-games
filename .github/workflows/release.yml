@@ -1,0 +1,182 @@
+name: Release Paper & Sync Zenodo DOI
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g., v1.1.0)"
+        required: true
+        type: string
+      title:
+        description: "Optional release title (leave blank for default)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-zenodo-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CONCEPT_RECID: "24898559"
+  CONCEPT_DOI: "10.5281/zenodo.24898559"
+  PDF_PATH: "bayesian_security_games.pdf"
+  PAPER_SHORT_TITLE: "Manuscript, Lean 4 Formalization, and Verification Suite"
+
+jobs:
+  release-and-sync-doi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare & publish release (manual workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          RAW_VER="${INPUT_VERSION#v}"
+          TAG="v${RAW_VER}"
+          TODAY="$(date -u +%Y-%m-%d)"
+
+          if [ -f CITATION.cff ]; then
+            RAW_VER="$RAW_VER" TODAY="$TODAY" python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path("CITATION.cff")
+          text = p.read_text(encoding="utf-8")
+          ver = os.environ["RAW_VER"]
+          today = os.environ["TODAY"]
+          text = re.sub(r'(?m)^version:\s*.*$', f'version: {ver}', text)
+          text = re.sub(r'(?m)^date-released:\s*.*$', f'date-released: "{today}"', text)
+          p.write_text(text, encoding="utf-8")
+          PY
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet CITATION.cff 2>/dev/null; then
+            git add CITATION.cff
+            git commit -m "chore(release): bump CITATION.cff to ${TAG}"
+            git push origin HEAD:main
+          fi
+
+          if ! git rev-parse "${TAG}" >/dev/null 2>&1; then
+            git tag "${TAG}"
+            git push origin "${TAG}"
+          fi
+
+          TITLE="${INPUT_TITLE:-${TAG}: ${PAPER_SHORT_TITLE}}"
+          ASSETS=()
+          [ -f "${PDF_PATH}" ] && ASSETS+=("${PDF_PATH}")
+          gh release create "${TAG}" "${ASSETS[@]}" \
+            --title "${TITLE}" \
+            --generate-notes
+
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "SHOULD_SYNC_ZENODO=true" >> "$GITHUB_ENV"
+
+      - name: Auto-publish GitHub Release on tag push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          sleep 5
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping duplicate creation."
+            echo "SHOULD_SYNC_ZENODO=false" >> "$GITHUB_ENV"
+          else
+            ASSETS=()
+            [ -f "${PDF_PATH}" ] && ASSETS+=("${PDF_PATH}")
+            gh release create "${TAG}" "${ASSETS[@]}" \
+              --title "${TAG}: ${PAPER_SHORT_TITLE}" \
+              --generate-notes
+            echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+            echo "SHOULD_SYNC_ZENODO=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Attach compiled PDF on GitHub UI release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ -f "${PDF_PATH}" ]; then
+            gh release upload "${EVENT_TAG}" "${PDF_PATH}" --clobber
+          fi
+          echo "RELEASE_TAG=${EVENT_TAG}" >> "$GITHUB_ENV"
+          echo "SHOULD_SYNC_ZENODO=true" >> "$GITHUB_ENV"
+
+      - name: Verify Zenodo DOI binding & update Release notes
+        if: env.SHOULD_SYNC_ZENODO == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, time, urllib.request
+
+          tag = os.environ["RELEASE_TAG"]
+          raw_ver = tag.lstrip("v")
+          concept_recid = os.environ["CONCEPT_RECID"]
+          concept_doi = os.environ["CONCEPT_DOI"]
+          api_url = f"https://zenodo.org/api/records?q=conceptrecid:{concept_recid}&all_versions=true&size=25"
+
+          version_doi = None
+          for attempt in range(1, 13):
+              try:
+                  req = urllib.request.Request(api_url, headers={"User-Agent": "github-actions-zenodo-sync"})
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      data = json.loads(resp.read().decode("utf-8"))
+                  for hit in data.get("hits", {}).get("hits", []):
+                      v = str(hit.get("metadata", {}).get("version", ""))
+                      if v in (tag, raw_ver):
+                          version_doi = hit.get("doi")
+                          break
+              except Exception as exc:
+                  print(f"Attempt {attempt}: Zenodo poll warning: {exc}")
+              if version_doi:
+                  print(f"Matched Zenodo version DOI for {tag}: {version_doi}")
+                  break
+              time.sleep(5)
+
+          body = subprocess.check_output(
+              ["gh", "release", "view", tag, "--json", "body", "--jq", ".body"],
+              text=True,
+          ).rstrip()
+
+          marker = "<!-- zenodo-doi-sync -->"
+          if marker in body:
+              body = body.split(marker)[0].rstrip()
+
+          lines = [
+              "",
+              marker,
+              "---",
+              "### Permanent Zenodo DOI",
+              f"- **Latest Paper DOI (Concept DOI — always resolves to latest release):** [`{concept_doi}`](https://doi.org/{concept_doi})",
+          ]
+          if version_doi:
+              lines.append(f"- **This Release Snapshot DOI (`{tag}`):** [`{version_doi}`](https://doi.org/{version_doi})")
+
+          new_body = body + "\n" + "\n".join(lines) + "\n"
+          subprocess.run(["gh", "release", "edit", tag, "--notes", new_body], check=True)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines[2:]) + "\n")
+          PY
