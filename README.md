@@ -19,7 +19,7 @@ This repository provides the full LaTeX manuscript, compiled PDF, machine-checke
 - `main.tex` / `bayesian_security_games.pdf`: Complete manuscript (Theorems 2.2, 3.1, 4.2, 4.3, 5.1, 6.1, 7.4, 7.7, Corollaries 7.5 & 7.8, Figures 1–3, Tables 1–6, Related Work, and Lean 4 verification map).
 - `BayesianSecurityGames.lean`: Standalone Lean 4 (`v4.33.1`, Mathlib) formalization verifying **22 declarations** with zero `sorry`, zero warnings, auto-implicits disabled, and standard axioms only (`[propext, Classical.choice, Quot.sound]`):
   - **Part I — End-to-End Game, Homotopy & Doubling-Network Theorems (over arbitrary linearly ordered fields `F`, covering both `ℚ` and `ℝ`, plus real continuous IVT):**
-    - `lambda_monotonicity` & `lambda_budget_antitone` (Theorem 2.2 / Corollary 2.3)
+    - `lambda_monotonicity` (Theorem 2.2; plus auxiliary corollary `lambda_budget_antitone` for Corollary 2.3)
     - `cycle_entering_rate_iff_contracting`, `perturbed_prior_tie_break`, & `cycle_potential_strict_decrease` (Theorem 3.1)
     - `expGame_single_perturbed_slope`, `expGame_exact_BNE`, `expGame_strictly_increasing_budget`, `expGame_budget_lt_m_sub_one`, `expGame_budget_split_mid`, & `expGame_base_type_flips` (Theorem 4.2, for all `d : ℕ`, including bidirectional midpoint split around `r_mid = d + 1`)
     - `expGame_all_BNE_flip` & `expGame_continuous_homotopy_flips` (**Theorem 4.3**: branch-selection-free and real continuous IVT budget-continuation lower bound)
