@@ -16,3 +16,6 @@ build/
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Local journal submission packages (not published in public repo)
+teac_submission/
