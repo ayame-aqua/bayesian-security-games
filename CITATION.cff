@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software or formalization, please cite it using the metadata below."
 type: software
 title: "Exponential Path-Following and Central-Path Lower Bounds for Bayesian Simple Security Games"
-version: 1.0.1
+version: 1.1.0
 doi: 10.5281/zenodo.24898559
-date-released: "2026-12-07"
+date-released: "2026-12-08"
 license: Apache-2.0
 authors:
   - family-names: Tang
