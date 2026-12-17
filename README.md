@@ -22,7 +22,7 @@ This repository provides the full LaTeX manuscript, compiled PDF, machine-checke
     - `lambda_monotonicity` (Theorem 2.2; plus auxiliary corollary `lambda_budget_antitone` for Corollary 2.3)
     - `cycle_entering_rate_iff_contracting`, `perturbed_prior_tie_break`, & `cycle_potential_strict_decrease` (Theorem 3.1)
     - `expGame_single_perturbed_slope`, `expGame_exact_BNE`, `expGame_strictly_increasing_budget`, `expGame_budget_lt_m_sub_one`, `expGame_budget_split_mid`, & `expGame_base_type_flips` (Theorem 4.2, for all `d : ℕ`, including bidirectional midpoint split around `r_mid = d + 1`)
-    - `expGame_all_BNE_flip` & `expGame_continuous_homotopy_flips` (**Theorem 4.3**: branch-selection-free and real continuous IVT budget-continuation lower bound)
+    - `expGame_all_BNE_flip` & `expGame_continuous_homotopy_flips` (**Theorem 4.3**: branch-selection-free checkpoint proximity and real IVT checkpoint order)
     - `dPot_stage1_mod4` (Theorem 7.7 stage-1 mod-4 potential alternation)
   - **Part II — Central-Path Linear-Algebraic, Variational & Arc-Tracking Building Blocks (over `ℝ`):**
     - `mMatrix_injective`, `mMatrix_L1_accretive`, & `gain2Chain_pStar_witness` (Theorem 6.1)
@@ -30,8 +30,11 @@ This repository provides the full LaTeX manuscript, compiled PDF, machine-checke
     - `central_path_TV_from_alternation`, `ipm_piecewise_linear_lower_bound`, `ipm_c_space_lower_bound`, & `ipm_c_space_softmax_scaled_lower_bound` (Theorems 7.4 & 7.7 / Corollaries 7.5 & 7.8)
 
 ### Precise Verification Scope
-- **End-to-end machine-verified in Lean 4 (for all `d : ℕ`)**: Global $\lambda$-monotonicity over any linearly ordered field `F` (Theorem 2.2), blocking-rate cycle-contraction equivalence, geometric prior tie-breaking, and strict decrease of $\Psi$ (Theorem 3.1(1)–(2)), exact equilibrium family, budget monotonicity, and midpoint budget split on $G_d$ over `F` (Theorem 4.2), the complete branch-selection-free and continuous real IVT budget-continuation flip lower bounds over `F` and `ℝ` (Theorem 4.3), and the central-path M-matrix, variational, mod-4 potential, and pigeonhole arc-tracking building blocks listed in Part II above.
+- **End-to-end machine-verified in Lean 4 (for all `d : ℕ`)**: Global $\lambda$-monotonicity over any linearly ordered field `F` (Theorem 2.2), blocking-rate cycle-contraction equivalence, geometric prior tie-breaking, and strict decrease of $\Psi$ (Theorem 3.1(1)–(2)), exact equilibrium family, budget monotonicity, and midpoint budget split on $G_d$ over `F` (Theorem 4.2), the branch-selection-free 1/4 checkpoint estimate and the real IVT checkpoint ordering over `F` and `ℝ` (Theorem 4.3), and the central-path M-matrix, variational, mod-4 potential, and pigeonhole arc-tracking building blocks listed in Part II above.
 - **Analytically proved in manuscript (not in Lean 4)**: The exact polynomial-time algorithms of Theorem 5.1 (Section 5), the Brouwer fixed-point / Implicit Function Theorem global path proof of Theorem 6.1(1), and the three-module chain-sweep analytic estimates on $H_d^{\mathrm{bud}}$ in Lemmas 7.1–7.2 and Theorems 7.4 & 7.7 (independently corroborated at 60-digit precision on both the entropic/logit central path and the standard algebraic LCP central path in Table 4).
+
+- **Added on the review branch (paper proofs, not new Lean declarations):** transportation integrality upgrades the 1/4 checkpoint estimate to exact purity and genuine support switches on G_d. Nested bisection now permits overlapping oracle intervals. Neither extension changes the two central-path constructions or claims a lower bound for arbitrary equilibrium solvers.
+- **Input size:** O(m) bits is a bound per coefficient. Both constructions use Θ(m³) bits with an explicit payoff table; the lower bounds are still superpolynomial in input length.
 
 ### Scripts
 All experiments run directly on the **literal** manuscript definitions of $G_d$ (Section 4.2) and $H_d^{\mathrm{bud}}$ (Section 7.1):

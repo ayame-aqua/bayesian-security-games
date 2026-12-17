@@ -2209,7 +2209,7 @@ For every `d ≥ 2` and ANY continuous real BNE path `(c_path, x_path)` of `expG
 whose total coverage budget starts at `≤ 0` and reaches `≥ m - 1 = 2d + 1`, there exist `2^d + 1`
 strictly increasing times `0 < s_0 < ... < s_{2^d} < 1` along which the base attacker coordinate
 `x_path (s_j) 0 1` alternates within `1/4` of `0` (even `j`) and `1` (odd `j`), forcing discrete
-total variation at least `(1/2) * 2^d` and at least `2^d` active-support flips. -/
+total variation at least `(1/2) * 2^d`. The manuscript separately uses transportation integrality to deduce exact support changes. -/
 theorem expGame_continuous_homotopy_flips (d : ℕ) (hd : 2 ≤ d)
     (c_path : ℝ → Fin (2 * d + 2) → ℝ)
     (x_path : ℝ → Fin (4 * d + 2) → Fin (2 * d + 2) → ℝ)
