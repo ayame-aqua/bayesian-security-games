@@ -388,6 +388,97 @@ compatible with the polynomial-time algorithms proposed in
 [Kintali's November 2026 preprint](https://shivakintali.github.io/papers/SecurityGames.pdf).
 No priority claim is made.
 
+## 6a. Exact minimax cost of a fixed-attack move
+
+Consider a relaxed move model. A positive budget move keeps x fixed
+and traces a coordinatewise nondecreasing coverage segment. At a
+shared endpoint attacks may be rebalanced at fixed coverage (convex
+interpolation preserves both regret bounds). Count only positive
+moves. These are not required to implement the subroutines of Section 6.
+
+**Local theorem.** Prescribe the two coverages $c(a),c(b)$ from
+Section 4, with $0\le a<b\le F$ real. Among all fixed x with loads
+q, the least possible worst attacker regret along the straight segment
+is exactly
+$
+ \sigma\,G(a,b),\qquad
+ G(a,b)=\max_{a\le t\le b}\{\ell_{ab}(t)-L(t)\},\qquad
+ L(t)=\max_{0\le n\le F,\ n\in\mathbb Z}(2nt-n^2),
+$
+where $\ell_{ab}$ is the secant of L. Here L denotes a scalar
+function, not encoding length. The load condition is equivalent to
+zero defender regret at either endpoint, since coverage is interior
+and hence all defender scores must agree. The segment is strictly
+increasing in every coordinate by Section 4. Its interior need
+**not** coincide with the reference curve.
+
+**Proof.** Write $R(t,x)=R_A(c(t),x)$ and $x^n$ for checkpoint
+attacks. At the reference coverage the bypass is indifferent.
+Summing ordinary reduced costs against flow n telescopes to
+$n^2-2tn$ by conservation and the terminal potential difference.
+Subtract the corresponding sum for a nearest integer to t, which
+is optimal by Section 4. Thus
+$
+ R(t,x^n)/\sigma=L(t)-2nt+n^2.
+$
+For *every* x with loads q, $R(t,x)/\sigma-L(t)$ is affine in t:
+subtract the formula for $x^0$. In the difference of expected
+utilities the common unit slopes cancel target by target, and the
+only remaining coverage term uses the bypass sink, whose coverage
+is $(2t+F)/D$. This argument includes attacks on nonincident sites.
+Consequently the secant of $R(\cdot,x)$ exceeds its value at t by
+exactly $\sigma(\ell_{ab}(t)-L(t))$. Nonnegativity gives the lower
+bound already at the two endpoints.
+
+Let $2y$ be the slope of $\ell_{ab}$, so $0\le y\le F$. Mix the
+attacks at the two integers bracketing y with mean y (use just one
+if integral). Then $R(t,x)/\sigma$ is L minus a supporting line
+of slope $2y$: for nonintegral y the two active lines meet at
+$\lfloor y\rfloor+1/2$, and for integral y use the line of index y.
+The support touches on $[a,b]$ because the secant slope belongs
+to the subdifferential at a maximizer of the gap (if L is affine
+on the interval use any interior point). Both endpoint regrets
+therefore equal $\sigma G(a,b)$. Convexity in coverage for fixed x
+bounds the regret everywhere on the actual chord by the same value.
+This proves attainment.
+
+**Sharp consequences.**
+
+* For integer endpoints $j,j+h$, $y=j+h/2$ and
+  $G=\lceil h^2/2\rceil/2$: the endpoint loss is the mean square
+  distance to the chosen integer, namely $h^2/4$ plus $1/4$ for odd h.
+  In particular the one-move threshold on I with prescribed endpoints
+  and exact defender optimality is $\sigma F^2/4$.
+* For arbitrary reference knots, the minimum count at tolerance
+  $\eta$ with loads q is obtained by repeatedly taking the furthest
+  b with $\sigma G(a,b)\le\eta$. Indeed a subinterval's secant is
+  below the enclosing secant by convexity. Feasibility is thus
+  hereditary, so greedy reaches at least as far after each move
+  as any other partition. The furthest endpoint exists by continuity
+  (set $G(a,a)=0$); each step reaches at least the next linearity
+  breakpoint. Only half-integer breakpoints and endpoints need be
+  tested to evaluate the gap.
+* At zero tolerance the maximal linearity intervals of L give
+  exactly $F+1$ moves on I. Extend the first and last segments to
+  budgets 0 and $m-1$ respectively by joining the outer endpoint
+  directly to the adjacent half-index knot, retaining $x^0$ or
+  $x^F$. Both endpoint profiles are exact by Sections 4 and 5a;
+  monotonicity and convexity give exactness throughout. Thus even
+  **without** prescribing knots the optimum on J is $F+1$: the
+  checkpoint argument of Section 6 applies to any exact fixed-attack
+  moves. This is sharpness in the relaxed model, not an upper bound
+  on the number of calls made by the published algorithm.
+* At positive tolerance take the largest dyadic $2\le h\le F$
+  with $\sigma h^2/4\le\eta$, or use the exact construction if none
+  exists. The $F/h$ blocks plus at most two tails match Section 5's
+  order of growth on I and J, even for normalized average or
+  $L^p$ accuracy. Indeed any such move sequence gives a piecewise
+  affine tracker by choosing one endpoint value at each join.
+  The general lower bound therefore survives even if both players
+  are allowed regret and the knots are unrestricted. The exact
+  local formula and greedy rule above require the stated stronger
+  hypotheses.
+
 ## 7. Reproduction
 
 Run `python3 verify.py 8` with Python 3.10+ (standard library, assertions
