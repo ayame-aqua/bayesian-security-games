@@ -157,14 +157,28 @@ No selection or integrality assumption on the approximate attacks was used.
 Between consecutive integers interpolate the checkpoint coverages linearly
 in a real index $t\in[0,F]$, writing the result as $c(t)$, with
 budget $r(t)=\sum_v c_v(t)$. Equivalently interpolate the potentials
-and use the original affine formula for $\tau$. The total budget is
-strictly increasing. In fact every potential has slope 0 or 2 between
-integers: the direct branch preserves the slopes and the reflected
-branch replaces slope b by $2-b$. Consequently
+and use the original affine formula for $\tau$. In fact the budget grid is exactly
+uniform. For the terminal pair of each nested stage $0\le i\le d$ put
+$z_i(t)=\operatorname{dist}(t,2^{i+1}\mathbb Z)$. Then
 $$
- 2m/D\ \le r'(t)\le 2m/D+2m\varepsilon\le4m/D
+ \pi_{S_i}(t)=t-z_i(t),\qquad \pi_{T_i}(t)=t+z_i(t).
 $$
-away from the knots.
+Indeed $z_d=t$, and a descent from capacity $2a$ folds the current
+index z to $z'=\min(z,2a-z)$, precisely the distance to the next
+finer lattice (spacing $2a$ instead of $4a$). The common potential
+offset increases by $\max(0,2z-2a)=z-z'$. Starting at offset zero
+this telescopes to $t-z_i$, with terminal difference $2z_i$.
+The formulas interpolate correctly since all folds have integer knots.
+Summing over pairs and substituting the formula for $\tau$ gives
+$$
+ \sum_v\pi_v(t)=mt,\qquad
+ r(t)=m/4+m(2/D+\varepsilon)t,\qquad
+ c_{S_i,T_i}(t)=r(t)/m\ \pm\ \varepsilon z_i(t)
+$$
+(plus at the source). Every coverage coordinate is strictly increasing:
+its slope is either $2/D$ or $2/D+2\varepsilon$. In particular
+$2m/D\le r'(t)\le4m/D$, and normalized budget and index averages
+on I and $[0,F]$ agree exactly, including all normalized $L^p$ norms.
 
 For $t\in[j,j+1]$ take the attacks at the nearest integer n, ties
 either way. This gives an exact equilibrium. To see this, each stage
@@ -276,18 +290,27 @@ This is a deterministic neighborhood guarantee, not a smoothed
 complexity theorem.
 
 **Random access versus explicit tracking.** For a rational query in I
-one need not construct this many pieces. Binary search the integer
-indices for the enclosing budgets, evaluating each checkpoint by one
-descent and ascent through d recursive stages. Interpolate the two
-coverages at the unique matching budget and take the nearer endpoint's
-attacks (Section 4). This uses $O(d^2)$ arithmetic operations, since
-each recursive potential shift can be accumulated lazily during
-descent, and exact rational numbers of polynomial bit length in d
-and the query size (checkpoint potentials are integral and bounded
-by 2F; checkpoint coverages have a common denominator dividing
-$32mFD^2$). This is an exact succinct evaluator on I despite the
-exponential explicit affine description. It prevents interpreting
-the representation lower bound as a lower bound on implicit circuits.
+compute $t=(r/m-1/4)/(2/D+\varepsilon)$ and take a nearest integer n.
+Section 4 directly gives the coverage vector. For the attacks, stage i
+has flow value $z_i(n)$. At capacity $2a$ and value z each zero-cost
+link carries $\min(z,a)$ and each costly link carries $(z-a)_+$;
+the base edge carries $z_0(n)$. Divide each flow by its capacity for
+the head probability and put the remainder at the tail. The bypass
+sink probability is $(F-n)/F$.
+
+Thus one downward pass folding t and n suffices, with $O(d)$ exact
+arithmetic operations and one rounding, for sparse output given the
+family parameter d. The numbers have polynomial bit length in d and
+the query size: folding preserves a common denominator and all indices
+are bounded by F. A **single** specified coordinate needs only a
+constant number of arithmetic and integer-quotient operations given
+the dyadic scale, since each distance uses just a remainder and a
+minimum. These are operation counts, not constant-time bit bounds;
+writing a dense attack matrix takes quadratic space. Conversely even
+the single source coverage of stage zero on this particular path has
+exactly F affine pieces: the triangular wave $z_0$ reverses slope at
+every interior integer and r is affine in t. Explicit representation
+complexity is therefore distinct from the cost of an implicit query.
 
 ## 5a. The whole budget sweep, including both tails
 
