@@ -178,6 +178,52 @@ in the next affine map. Return $r/m+\varepsilon z_2(t)$.
 This is a separation for a scalar equilibrium component, not a
 claim about representing discontinuous attack selections.
 
+### 5.1. Matching width and size at every depth
+
+In fact arbitrary positive integer widths suffice with a budget-to-output
+skip whenever
+$$
+ \prod_{\ell=1}^L w_\ell\ge F/4.
+$$
+Without a skip it suffices that $\prod_\ell(w_\ell-1)\ge F/4$ with
+each width at least two. Neither condition requires powers of two.
+
+**Construction.** Take integer radices $k_\ell$ equal to the available
+widths (reserve one channel per layer for r if necessary). Pad the
+initial domain to $M_0=4\prod_\ell k_\ell\ge F$, and put
+$M_\ell=M_{\ell-1}/k_\ell$. On $[0,ka]$ the map
+$$
+ T_{k,a}(z)=[z]_+ + 2\sum_{j=1}^{k-1}(-1)^j[z-ja]_+
+ =\operatorname{dist}(z,2a\mathbb Z)
+$$
+has range $[0,a]$: it starts at zero and its slopes alternate between
+one and minus one. It uses k ReLUs with the linear combination absorbed
+in the next affine map or final readout. Starting at t, apply
+$T_{k_\ell,M_\ell}$ in order. For $b/a$ integral, folding first
+modulo $2b$ changes the input only by a sign and a multiple of $2a$,
+so it does not change the distance to $2a\mathbb Z$. Thus the last
+output is exactly $\operatorname{dist}(t,8\mathbb Z)=z_2(t)$,
+since $M_L=4$. Padding avoids any divisibility constraint on F.
+The readout adds $r/m$ to $\varepsilon z_2(t)$ as before.
+
+**Optimal orders.** For exactly L nonempty hidden layers, put
+$u=(F/4)^{1/L}$. Equal radices $\lceil u\rceil$ give maximum width
+at most $\lceil u\rceil+1$ even without a skip. Conversely, by the
+piece lower bound and AM–GM the average width is at least
+$\max(1,(F/16)^{1/L}-1)\ge u/8$. Hence both minimum maximum width
+and minimum total hidden units have matching orders, respectively
+$$
+ \Theta(2^{d/L})\qquad\text{and}\qquad\Theta(L\,2^{d/L}).
+$$
+The constants are uniform in depth. These bounds sandwich even the
+minimum over all scalar selections admitting the stated mean error:
+the lower bound allows arbitrary witnesses, while the upper bound
+computes one exact selection. In particular optimizing over depth
+gives $\Theta(d)$ hidden units (use $1+w\le 2^w$ for the lower
+bound as d grows). This counts units, not nonzero weights or bits.
+For a fixed depth a small description of the game therefore need not
+give a small shallow network for even this one defender output.
+
 ## Reproduction
 
 Run `python3 verify.py 14` in this directory (standard library, assertions on).
