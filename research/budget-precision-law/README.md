@@ -35,12 +35,11 @@ $$
 $$
 For positive error this holds even if continuity is required. For zero
 error the upper bound allows jumps. The lower bound already holds if
-accuracy is tested only at the checkpoints. It applies also to a tracker
-covering the larger budget interval from 0 to $m-1$; the matching upper
-bound here is stated only on I.
+accuracy is tested only at the checkpoints. Section 5a extends both bounds to
+the entire sweep from 0 to $m-1$.
 
 In particular, $O(\sigma)$ regret still requires exponentially many
-affine pieces in d, whereas $\eta\ge \sigma F^2/2$ needs only one.
+affine pieces in d, whereas $\eta\ge \sigma F^2/2$ needs only one on I.
 Both scales are small: $\sigma=\Theta(1/(mF^4))$.
 This is **not** a constant-error computational hardness result. It is a
 quantitative tradeoff between uniform payoff accuracy and the description
@@ -289,6 +288,67 @@ by 2F; checkpoint coverages have a common denominator dividing
 $32mFD^2$). This is an exact succinct evaluator on I despite the
 exponential explicit affine description. It prevents interpreting
 the representation lower bound as a lower bound on implicit circuits.
+
+## 5a. The whole budget sweep, including both tails
+
+Put $J=[0,m-1]$. For the same piece model, write $P_{J,p}$ for
+the minimum count using the normalized $L^p$ norm of the larger
+regret on J. For every $1\le p\le\infty$, including the pointwise
+uniform version, we have
+$
+ P_{J,p}(\eta)=\Theta\left(1+\frac{F}{\sqrt{1+\eta/\sigma}}\right).
+$
+The constants are independent of p. The continuity convention of
+Section 1 still applies.
+
+**Exact extensions.** On either tail freeze the attacks at the adjacent
+checkpoint $j=0$ or $F$ and set
+$
+ c_v(r)=c_v^{(j)}+(r-r_j)/m.
+$
+At zero index all potentials vanish, so $r_0=m/4$ and the left
+extension is uniform coverage $r/m$. At F all checkpoint coverages
+are in $[3/4,3/4+2F\varepsilon]$. Hence the right extension is
+nonnegative and bounded above by
+$r/m+2F\varepsilon\le 1-1/m+2F\varepsilon<1$.
+In both cases the sum is r. Every ordinary type sees the same change
+at each target. Relative to every other target, the bypass sink
+gains $-\varepsilon D(r-r_j)/m$. This favors its chosen sink on
+the left; on the right its chosen source remains optimal. Loads remain
+q, so all defender scores equal one. Thus both tails are exact, each
+with a single affine piece. The constructions of Section 4 retain
+the endpoint profiles, even when smoothed, so the joins incur no
+extra error or discontinuity. Single-budget evaluation now only
+needs two additional endpoint comparisons and, outside I, a shift.
+
+**Restriction.** Since $|I|\ge m/2$, restricting any tracker to I
+does not increase its piece count and increases its normalized
+error by at most $(|J|/|I|)^{1/p}\le 2$ (factor one for the
+supremum). Apply Section 5 at tolerance $2\eta$ for the lower
+bound. Conversely the uniform construction on I plus the two
+tails gives the upper bound for every p. This argument uses the
+specific constructed endpoints, not a gluing assumption about
+arbitrary optimal trackers.
+
+**One piece on J.** Even the two additional pieces are unnecessary
+at coarse accuracy. Write $s=r/m$ and take uniform coverage s and
+attacks $(1-s)x^{(0)}+s x^{(F)}$. Loads are again q. Each ordinary
+type prefers its tail weakly; its loss on the head is exactly
+$\varepsilon$ times the edge cost. The raw flow costs are zero
+and $F^2$ at the two endpoints. The bypass sink probability is
+$1-s$ and its advantage over the source is $\varepsilon F(1-4s)$.
+Nonincident targets never beat the source. Consequently
+$
+ \frac{R_A}{\sigma F^2}
+ =s+s(1-4s)_++(1-s)(4s-1)_+
+ =\begin{cases}
+  2s-4s^2 & s\le 1/4,\\
+  5/4-4(s-3/4)^2 & s\ge 1/4 .
+ \end{cases}
+$
+Thus $\eta\ge 5\sigma F^2/4$ suffices on J, without claiming
+optimality of this constant. The lower bound above implies that
+the one-piece threshold is of order $\sigma F^2$ as d grows.
 
 ## 6. Consequence for a published algorithm
 
