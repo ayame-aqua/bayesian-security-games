@@ -1,0 +1,339 @@
+# A multiscale precision law for tracking Bayesian security equilibria
+
+Research note. The reference instance and exact checkpoint lemmas are those of
+[the manuscript at db74483](https://github.com/ayame-aqua/bayesian-security-games/blob/db744832ee2d24b4305608b8b1532dc03236d4b3/main.tex#L340-L437).
+This note does not alter the manuscript. Its deductions are analytic, not
+new Lean theorems. The accompanying finite checks are regression tests,
+not the proof for general dimensions.
+
+## 1. Statement and scope
+
+Use the manuscript's unscaled payoffs. Put
+$d\ge2,\ F=2^d,\ m=2d+2,\ D=4F,\ W=5F-3,\ \varepsilon=(32mFD^2)^{-1},\ \sigma=\varepsilon/W$.
+Here W is the sum of the raw type masses:
+$1+4(F-1)+F$. We write $r_j$ for the increasing checkpoint budgets,
+$0\le j\le F$, and $I=[r_0,r_F]$.
+The defender chooses coverage $c\in[0,1]^m$ of sum r and each type
+chooses a probability row $x_\theta$. Let A denote the prior-weighted
+target loads, q the normalized reference loads, and $g_v=A_v/q_v$.
+Define the two regrets by
+$$
+ R_D=\max_{c'\text{ feasible at }r}g\cdot(c'-c),\qquad
+ R_A=\sum_\theta p_\theta(\max_v U_{\theta v}(c)-x_\theta\cdot U_\theta(c)).
+$$
+Thus attacker regret is ex ante, not the maximum interim regret. A tracker
+must be feasible and satisfy **both** regrets at most $\eta$ at each
+budget. No proximity to a preselected equilibrium is assumed.
+
+Let $P(\eta)$ be the minimum number of intervals partitioning I on
+which the entire output is affine in r, allowing jumps at interval
+boundaries. We count pieces of a representation, not evaluations of a
+black box. Then, with absolute constants,
+$$
+ \boxed{P(\eta)=\Theta\left(1+\frac{F}{\sqrt{1+\eta/\sigma}}\right)}
+ \quad(\eta\ge0).
+$$
+For positive error this holds even if continuity is required. For zero
+error the upper bound allows jumps. The lower bound already holds if
+accuracy is tested only at the checkpoints. It applies also to a tracker
+covering the larger budget interval from 0 to $m-1$; the matching upper
+bound here is stated only on I.
+
+In particular, $O(\sigma)$ regret still requires exponentially many
+affine pieces in d, whereas $\eta\ge \sigma F^2/2$ needs only one.
+Both scales are small: $\sigma=\Theta(1/(mF^4))$.
+This is **not** a constant-error computational hardness result. It is a
+quantitative tradeoff between uniform payoff accuracy and the description
+of a budget-indexed family of equilibria. A common positive payoff scaling
+scales both error levels accordingly.
+
+## 2. A regret transfer estimate
+
+Fix a dyadic $h=2^i\le F$, including h=1. Suppose that
+$\eta\le\sigma h^2/256$. Fix any checkpoint j, and abbreviate its exact
+profile by $(c^*,x^*)$. Let $(c,x)$ be any feasible profile at the
+same budget satisfying the two regret bounds. Set
+$$
+ S=\sum_\theta p_\theta(x_\theta^*-x_\theta)\cdot U_\theta(c^*),
+ \qquad B=S/\sigma.
+$$
+We prove $B<h^2/10$ and $\|A-q\|_1\le8\eta$.
+
+For every target u and every type, comparison with the least-covered site
+shows that the loss from playing u is at least
+$c_u-\min c-6\varepsilon D$, by the intercept range $17F\varepsilon$
+and the single extra slope $\varepsilon D$. Choose v of maximum defender
+score. Since $\sum q_v g_v=1$, we have $A_v\ge q_v\ge1/W$.
+Thus $c_v\le\min c+6\varepsilon D+W\eta<7/8$ since
+$r_j/m\in[1/4,13/16]$ and $6\varepsilon D+2W\eta<1/32$.
+At a most-covered site u, $c_u\ge1/4$. If u differs from v, transferring
+1/8 from u to v is feasible, so $g_u\ge g_v-8\eta\ge1/2$; the same
+bound is immediate if they coincide. Hence $A_u\ge1/(2W)$ and
+$$
+ \max c-\min c\le6\varepsilon D+2W\eta<1/32.
+$$
+All sites are now in $[1/8,7/8]$. Transferring 1/8 from a minimum
+score to a maximum score gives score range at most $8\eta$. The
+q-weighted mean is one, yielding the stated load bound. Applying the same
+diameter argument with zero regret to the exact profile gives
+$\|c-c^*\|_\infty\le12\varepsilon D+2W\eta$.
+
+Expand the reference utilities at c. The current-utility term is at most
+$R_A$, the unit-slope term is $(q-A)\cdot(c-c^*)$, and the bypass
+term is bounded by $(F/W)\varepsilon D\|c-c^*\|_\infty$. Therefore
+$$
+ 0\le B\le9\eta/\sigma+FD(12\varepsilon D+2W\eta)<h^2/10.
+$$
+Indeed $12F\varepsilon D^2=3/(8m)\le1/16$ and
+$2FDW\eta\le h^2/(4096mD)$.
+The lower bound follows by optimality of each reference attack row.
+
+## 3. A scale-dependent observable
+
+For every ordinary edge $e=(u,v)$, set $f_e=\mathrm{cap}(e)x_{e,v}$.
+This is a box flow, not necessarily conserved. Fold off-endpoint attacks
+onto the tail, also for the bypass. At the reference coverage every
+off-endpoint action loses at least $13F\varepsilon$: compare with
+the tail and use the reference coverage diameter at most
+$2F\varepsilon$ from the potential formula. The total off-endpoint
+mass in raw units is at most $B/(13F)$. The folded target loads thus
+differ from the reference raw loads in one-norm by at most
+$$
+ H=8W\eta+2B/(13F).
+$$
+
+Restrict f to the nested network of capacity h at stage i. Its internal
+vertices have no outside incident edges (including the bypass), so
+the sum of absolute internal divergences is at most H: the raw load
+at each such vertex equals its reference load minus its out-minus-in
+divergence. Let $Y_h$ be the outflow from this inner source along
+inner edges only. This is a fixed linear observable of x, involving
+one edge for h=1 and two otherwise.
+
+At indices $j=\ell h$ the reference inner flow value is
+$z=0$ for even $\ell$ and $z=h$ for odd $\ell$.
+Indeed each descent from capacity 2a to a folds the parent value t
+to $\min(t,2a-t)$, preserving parity in units of h until reaching h.
+Reference potentials on the inner network are its own value-z potentials
+plus a common shift.
+
+For integer $y\in[0,h]$ write $\pi_y$ for its inner potentials,
+and $b_e$ for the edge capacity, $a_e$ for its cost. Set
+$$
+ K_y(f)=\sum_{e=(u,v)}
+ \left[\rho_e f_e-\min(0,b_e\rho_e)\right],\qquad
+ \rho_e=a_e+\pi_y(u)-\pi_y(v).
+$$
+Each term is nonnegative. At z the sum is at most B: these are exactly
+the folded endpoint losses in units of $\varepsilon$ and raw mass;
+folding onto the tail cannot increase loss. The reference flow of value
+y costs $y^2$ by induction: at a stage of capacity 2a the upper
+branch costs $(2a-y)^2+4a(y-a)=y^2$, and the lower branch simply
+inherits the cost. Complementary slackness and terminal potential
+difference 2y give $\sum_e\min(0,b_e\rho_e)=-y^2$.
+Consequently
+$$
+ K_z(f)\ge K_z(f)-K_y(f)\ge
+ z^2-y^2+2(y-z)Y_h-2hH.
+$$
+For the last estimate expand the potential difference against divergences:
+after eliminating the sink divergence each internal coefficient is the
+difference of two numbers in $[-2h,0]$; the source coefficient is
+$2(y-z)$.
+
+For $h\ge2$ take $y=h/2$. If $Y_h$ is on the wrong side of h/2,
+including equality, the last expression is at least $h^2/4-2hH$.
+But
+$$
+ B+2hH\le(1+4/13)B+16hW\eta<h^2/4
+$$
+using $h\le F$ and the parameter choices. For h=1 the sole base edge
+has cost 1 and reduced cost $1-2z$, so $|Y_1-z|\le B<1/10$.
+We have proved that **every** admissible approximate profile has
+$Y_h<h/2$ at even checkpoints in units of h and $Y_h>h/2$ at odd ones.
+No selection or integrality assumption on the approximate attacks was used.
+
+## 4. Matching upper bounds
+
+Between consecutive integers interpolate the checkpoint coverages linearly
+in a real index $t\in[0,F]$, writing the result as $c(t)$, with
+budget $r(t)=\sum_v c_v(t)$. Equivalently interpolate the potentials
+and use the original affine formula for $\tau$. The total budget is
+strictly increasing. In fact every potential has slope 0 or 2 between
+integers: the direct branch preserves the slopes and the reflected
+branch replaces slope b by $2-b$. Consequently
+$$
+ 2m/D\ \le r'(t)\le 2m/D+2m\varepsilon\le4m/D
+$$
+away from the knots.
+
+For $t\in[j,j+1]$ take the attacks at the nearest integer n, ties
+either way. This gives an exact equilibrium. To see this, each stage
+on a unit interval stays within one of its two branches, including its
+endpoints by continuity of the potential recursion. In the lower branch
+the zero-cost links are tied and the costly links have nonnegative
+reduced cost and zero flow. In the upper branch the zero-cost links
+are saturated with nonpositive reduced cost and the costly links tied.
+Recursing with the folded parameter preserves nearest-integer rounding
+(with a compatible tie choice). On the base edge its reduced cost is
+one minus twice the folded parameter, so the rounded assignment is
+optimal. Off-endpoint actions remain inferior by affine interpolation
+and the bypass stays indifferent. All loads remain q. This gives at
+most $2F$ affine pieces, with a possible attack jump at each half-integer.
+For every positive tolerance these jumps may instead be smoothed on
+arbitrarily short intervals around the half-integers: interpolate the
+two attack profiles there, keeping the same coverage. At the switch both
+profiles are optimal, all loads remain q, and continuity of the two
+fixed-profile regrets gives the required tolerance by convexity in the
+attack strategy. This uses at most $3F$ pieces. The change of parameter
+from t to r is affine on each unit interval.
+
+For larger tolerances, join exact profiles at j and $j+h$ by a chord
+in both strategies. Defender regret stays zero because the loads stay
+q. The prior-weighted best-response value is convex in c, so at chord
+fraction u the attacker regret is at most
+$$
+ u(1-u)\sum_\theta p_\theta
+ (x^{j+h}_\theta-x^j_\theta)\cdot
+ (U_\theta(c^{j+h})-U_\theta(c^j)).
+$$
+The unit-slope part vanishes by equality of loads. The bypass sink
+probability changes by $-h/F$, and sink coverage by exactly $2h/D$.
+Thus the upper bound is $2\sigma h^2u(1-u)\le\sigma h^2/2$.
+Take the largest dyadic h up to F with $\sigma h^2/2\le\eta$,
+using the previous construction if none exists. The $F/h$ chords
+give the claimed upper bound.
+
+## 5. Counting pieces and a stronger average-regret theorem
+
+The signs in Section 3 alternate at $F/h+1$ ordered checkpoints.
+A single affine piece can contain at most two. More generally, if the
+observable on a piece is a rational function with numerator and
+denominator degrees at most k and no poles, it contains at most k+1
+checkpoints, by counting zeros after subtracting h/2. An identically
+zero difference contains none. For coordinatewise rational functions
+of degree k with different denominators use 2k instead, since the
+observable contains at most two coordinates. Choosing the smallest
+dyadic $h\ge\max(1,16\sqrt{\eta/\sigma})$ proves the lower bound;
+if it exceeds F the trivial one-piece bound suffices.
+
+**Average instead of uniform accuracy.** The same asymptotic piece
+law holds if one requires only
+$$
+ |I|^{-1}\int_I\max(R_A(r),R_D(r))\,dr\le\eta.
+$$
+This assertion uses feasibility everywhere but allows arbitrarily bad
+regret on a small subset. The upper bound is immediate. For the lower
+bound take dyadic $4\le h\le F$ and the disjoint windows
+$|t-\ell h|\le h/8$, clipped to $[0,F]$. There are $F/h+1$
+windows, each of budget length at least $(2m/D)h/8$.
+
+We first show that at any point in such a window with both regrets
+at most $\sigma h^2/256$, the strict sign required by Section 3
+persists. Use as reference the exact profile at real t from Section 4.
+Section 2 is unchanged, as are the off-endpoint and divergence estimates.
+The inner potential now has real folded parameter z in $[0,h/8]$
+or $[7h/8,h]$, respectively, by the folding recursion. Its shift
+is immaterial. The sum of the minimum reduced-cost terms is now
+$n^2-2zn=-z^2+(n-z)^2$ for n a nearest integer to z, by the same
+complementary slackness argument. Therefore a wrong sign implies
+$$
+ B+2hH\ge (h/2-z)^2-1/4\ge 9h^2/64-1/4\ge h^2/8.
+$$
+This is impossible: $B/h^2\le9/256+1/(16h^2)+1/(4096mD)
+<1/20$ for $h\ge4$, and
+$B+2hH\le(1+4/13)B+16hW\eta<h^2/8$.
+
+Choose the smallest dyadic $h\ge\max(4,128\sqrt{\eta/\sigma})$.
+If $h>F$ use the trivial lower bound again. Otherwise a window
+containing no good point costs at least
+$(2m/D)(h/8)\sigma h^2/256$ in integrated regret.
+Since $|I|\le(4m/D)F$, at most $F/(4h)$ windows can be bad.
+Deleting b entries of an alternating sign list destroys at most 2b
+sign changes. Choosing a good point in each surviving window thus
+leaves at least $F/(2h)$ changes. With P affine pieces there are
+at most P within-piece changes and P-1 boundary changes. This proves
+the matching average-case lower bound. Here the average is over
+budgets **on the same hard instance**, not over random games.
+For any fixed rational degree the same proof changes only constants.
+
+**Two consequences.** The same bounds hold for any normalized
+$L^p$ norm of the maximum regret, $1\le p\le\infty$, by the
+sandwich between the mean and the supremum. And every fixed positive
+absolute error eventually permits one chord on this family. Thus a
+lower bound at fixed absolute tolerance cannot be obtained merely by
+refining the checkpoint argument on these unscaled payoffs.
+
+**Payoff perturbations.** Keep the feasible sets and priors fixed.
+If either player's payoff for every feasible profile changes by at most
+$\xi$ (a uniform bound for each of the two players, with ex ante
+aggregation), each regret changes by at most $2\xi$, by taking the
+maximum over deviations. For any of the normalized norms above,
+the perturbed minimum piece count at tolerance $\eta$ is at least
+the original count at $\eta+2\xi$, and, when $\eta\ge2\xi$,
+at most the original count at $\eta-2\xi$.
+In particular the matching law survives $\xi\le\eta/4$.
+This is a deterministic neighborhood guarantee, not a smoothed
+complexity theorem.
+
+**Random access versus explicit tracking.** For a rational query in I
+one need not construct this many pieces. Binary search the integer
+indices for the enclosing budgets, evaluating each checkpoint by one
+descent and ascent through d recursive stages. Interpolate the two
+coverages at the unique matching budget and take the nearer endpoint's
+attacks (Section 4). This uses $O(d^2)$ arithmetic operations, since
+each recursive potential shift can be accumulated lazily during
+descent, and exact rational numbers of polynomial bit length in d
+and the query size (checkpoint potentials are integral and bounded
+by 2F; checkpoint coverages have a common denominator dividing
+$32mFD^2$). This is an exact succinct evaluator on I despite the
+exponential explicit affine description. It prevents interpreting
+the representation lower bound as a lower bound on implicit circuits.
+
+## 6. Consequence for a published algorithm
+
+Li, Conitzer and Korzhyk, [Catcher-Evader Games, IJCAI 2016, §6.2](https://ijcai.org/proceedings/2016/54)
+([full version, Algorithms 1–4 and Lemma 4](https://arxiv.org/pdf/1602.01896)),
+increase the catcher's resource from zero. Use unit site caps for the
+catcher and final budget $m-1$. Give each evader resource and site
+caps $p_\theta$, using $z_{\theta v}=p_\theta x_{\theta v}$,
+evader marginal payoff $a_{\theta v}-b_{\theta v}c_v$, and catcher
+marginal $w_v\sum_\theta z_{\theta v}$. These have the required strict
+slope signs. Scaling each evader's simplex in this way preserves best
+responses and identifies Nash equilibria with the Bayesian equilibria.
+
+Only Algorithm 3 increases the budget. On each successful step the
+evaders are fixed and coverage travels along a segment, increasing
+only at open maximal-score sites. The catcher therefore remains optimal
+for every intermediate budget. Every evader's inequality against any
+fixed feasible alternative is affine along this segment and holds at
+both endpoints by the equilibrium invariant, hence throughout. Each
+such closed budget interval consequently has constant attack probabilities
+at equilibria for all budgets it contains. The manuscript's exact
+checkpoint theorem forces the base probability into alternating disjoint
+bands. Thus no such interval can contain two checkpoints. These intervals
+cover all $F+1$ checkpoints since $r_F<m-1$; Algorithms 2 and 4
+cannot skip any budget. There are at least $2^d+1$ successful calls
+irrespective of tie choices. This proof needs neither global continuity
+of attack strategies nor integral support switching.
+
+There are $O(d^2)$ explicit entries of $O(d)$ bits each.
+In the ordinary dense rational encoding, $\Theta(d^2)$ nonincident
+intercepts are $10-1/(2mD^2)$, already of reduced denominator
+$2mD^2$. Hence $L=\Theta(d^3)$ bits in that encoding; the iteration
+bound is exponential in sites and $2^{\Omega(L^{1/3})}$, not asserted
+exponential in L. This addresses the stated algorithm, not the
+complexity of computing a single equilibrium. In particular it is
+compatible with the polynomial-time algorithms proposed in
+[Kintali's November 2026 preprint](https://shivakintali.github.io/papers/SecurityGames.pdf).
+No priority claim is made.
+
+## 7. Reproduction
+
+Run `python3 verify.py 8` with Python 3.10+ (standard library, assertions
+enabled). The script constructs the recursive networks directly, verifies
+checkpoint costs and loads, folded values and potentials, midpoint
+indifference, chord regret bounds at three interior fractions per dyadic
+chord, and the numerical inequalities used for the uniform bound.
+It also checks the divergence comparison on a small box-flow grid.
+The script also checks real-index interpolation and folded complementary slackness at four additional fractions per unit interval. These tests supplement, rather than replace, the preceding proofs.
