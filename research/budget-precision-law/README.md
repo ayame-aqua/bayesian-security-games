@@ -295,17 +295,17 @@ Put $J=[0,m-1]$. For the same piece model, write $P_{J,p}$ for
 the minimum count using the normalized $L^p$ norm of the larger
 regret on J. For every $1\le p\le\infty$, including the pointwise
 uniform version, we have
-$
+$$
  P_{J,p}(\eta)=\Theta\left(1+\frac{F}{\sqrt{1+\eta/\sigma}}\right).
-$
+$$
 The constants are independent of p. The continuity convention of
 Section 1 still applies.
 
 **Exact extensions.** On either tail freeze the attacks at the adjacent
 checkpoint $j=0$ or $F$ and set
-$
+$$
  c_v(r)=c_v^{(j)}+(r-r_j)/m.
-$
+$$
 At zero index all potentials vanish, so $r_0=m/4$ and the left
 extension is uniform coverage $r/m$. At F all checkpoint coverages
 are in $[3/4,3/4+2F\varepsilon]$. Hence the right extension is
@@ -338,14 +338,14 @@ $\varepsilon$ times the edge cost. The raw flow costs are zero
 and $F^2$ at the two endpoints. The bypass sink probability is
 $1-s$ and its advantage over the source is $\varepsilon F(1-4s)$.
 Nonincident targets never beat the source. Consequently
-$
+$$
  \frac{R_A}{\sigma F^2}
  =s+s(1-4s)_++(1-s)(4s-1)_+
  =\begin{cases}
   2s-4s^2 & s\le 1/4,\\
   5/4-4(s-3/4)^2 & s\ge 1/4 .
  \end{cases}
-$
+$$
 Thus $\eta\ge 5\sigma F^2/4$ suffices on J, without claiming
 optimality of this constant. The lower bound above implies that
 the one-piece threshold is of order $\sigma F^2$ as d grows.
@@ -400,11 +400,11 @@ moves. These are not required to implement the subroutines of Section 6.
 Section 4, with $0\le a<b\le F$ real. Among all fixed x with loads
 q, the least possible worst attacker regret along the straight segment
 is exactly
-$
+$$
  \sigma\,G(a,b),\qquad
  G(a,b)=\max_{a\le t\le b}\{\ell_{ab}(t)-L(t)\},\qquad
  L(t)=\max_{0\le n\le F,\ n\in\mathbb Z}(2nt-n^2),
-$
+$$
 where $\ell_{ab}$ is the secant of L. Here L denotes a scalar
 function, not encoding length. The load condition is equivalent to
 zero defender regret at either endpoint, since coverage is interior
@@ -418,9 +418,9 @@ Summing ordinary reduced costs against flow n telescopes to
 $n^2-2tn$ by conservation and the terminal potential difference.
 Subtract the corresponding sum for a nearest integer to t, which
 is optimal by Section 4. Thus
-$
+$$
  R(t,x^n)/\sigma=L(t)-2nt+n^2.
-$
+$$
 For *every* x with loads q, $R(t,x)/\sigma-L(t)$ is affine in t:
 subtract the formula for $x^0$. In the difference of expected
 utilities the common unit slopes cancel target by target, and the
