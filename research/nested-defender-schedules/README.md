@@ -29,6 +29,16 @@ $$
  \sum_b \mathbf1_{j\in S_b(r)}
  \in\{\lfloor Kc_j(r)\rfloor,\lceil Kc_j(r)\rceil\}.
 $$
+Simultaneously, the total batch size obeys
+$$
+ \sum_b |S_b(r)|\in\{\lfloor Kr\rfloor,\lceil Kr\rceil\}.
+$$
+Thus the batch spends exactly Kr whenever Kr is integral. More
+generally the total has the minimum possible variance for any
+integer-valued count of mean Kr: writing $a=\lfloor Kr\rfloor$,
+the inequality $(X-a)(X-a-1)\ge0$ holds for all integers X,
+with equality precisely on the two permitted values.
+
 The order $1/K$ for the empirical sup error cannot be improved
 uniformly with equal weights: if a marginal takes the value $1/(2K)$,
 every empirical frequency misses it by at least $1/(2K)$.
@@ -37,7 +47,7 @@ every empirical frequency misses it by at least $1/(2K)$.
 not necessarily on each realization. At integers its size is exact.
 At nonintegers the probability of the larger size is the fractional
 part of r. This is not a hard ex post fractional budget, and the
-empirical average over K schedules need not spend exactly r.
+empirical mean spend differs from r by strictly less than $1/K$.
 The equilibrium interpretation requires hidden randomization and
 payoffs depending only on the one-budget marginals. Revealing the
 count or conditioning on previous observed allocations can change
@@ -63,22 +73,35 @@ unit slots indexed by $0\le l<K$, with cumulative levels
 $$
  f_{jl}(r)=\min(1,\max(0,Kc_j(r)-l)).
 $$
-Their sum over l is $Kc_j(r)$. Put
-$w_{i,jl}=f_{jl}(i+1)-f_{jl}(i)$. Each row sums to K; pad as
-before using the deficits $1-f_{jl}(R)$ divided equally among
-dummy rows. Replace each row by K copies divided by K. This
-$Km\times Km$ matrix is doubly stochastic. Draw a permutation from
-its decomposition. A slot is assigned to row group i with probability
-$w_{i,jl}$ since its K possible copy assignments are disjoint.
+Their sum over l is $Kc_j(r)$. Use one row per **ordered subinterval**
+of length $1/K$. For $0\le i<KR$, put
+$$
+ w_{i,jl}=f_{jl}((i+1)/K)-f_{jl}(i/K).
+$$
+Each row sums to one because the sum of all levels is Kr.
+If $R<m$, append $K(m-R)$ identical dummy rows sharing each
+column deficit $1-f_{jl}(R)$ equally. The resulting $Km\times Km$
+matrix is doubly stochastic. Draw a permutation from its Birkhoff
+decomposition. Slot jl is assigned to row i with probability $w_{i,jl}$.
 
-Forget the copies but keep slot labels. Assignments are now a
-K-regular bipartite multigraph between row groups and original sites.
-Decompose into K perfect matchings (Hall's condition by degree
-counting, then remove a matching and repeat). Uniformly randomly
-relabel the matchings, independently of the threshold. Each becomes
-one schedule; discard dummy positions. In row i assigned slot jl
-use the same threshold rule as above with f in place of c, using
-one independent U common to the whole batch.
+Group consecutive rows into blocks of K and retain every row and
+slot label. Each assignment gives an edge from its block to its
+original site. The resulting bipartite multigraph is K-regular.
+Decompose it into K perfect matchings by Hall's theorem and repeated
+removal. Uniformly randomly relabel the matchings as schedules.
+Discard dummy blocks. For the assignment of slot jl to real row i,
+add j to its schedule at budgets $r\ge(i+1)/K$, never at
+$r\le i/K$, and inside this subinterval exactly when
+$$
+ U\le \frac{f_{jl}(r)-f_{jl}(i/K)}{w_{i,jl}},
+$$
+using a single independent uniform $U\in(0,1)$ for the entire batch.
+The denominator is positive on every assignment in the support.
+
+Each schedule gets exactly one row per real unit-budget block,
+so its size is floor or ceiling of r. Across the batch every completed
+subinterval contributes one addition and only the current one can
+contribute a further addition. This proves the total-size claim.
 
 Each schedule uses any target at most once and is nested. For a
 slot the chance of having entered by r, across the batch, is
@@ -97,8 +120,8 @@ almost surely for each separately fixed budget.
 A greedy decomposition subtracts a supported perfect matching times
 its minimum entry at each step, killing at least one support entry.
 It takes at most $(Km)^2$ steps, with a common denominator available
-for rational inputs. Preprocessing uses only the integer profiles.
-At query time one scalar coverage evaluation suffices per schedule
+for rational inputs. Preprocessing uses $KR+1$ grid profiles (only integer profiles for K=1).
+At query time at most one scalar coverage evaluation suffices for the entire batch
 besides returning the stored prefix; the conditional comparison can
 use lazy uniform bits at rational queries. An ideal real threshold
 is not a claim of a bounded-bit seed for every possible real query.
@@ -113,9 +136,9 @@ even when its terminal budget happens to be integral.
 ## Regression tests
 
 Run `node verify.js` with BigInt support. For d=2 through 9 and K=1,3
-the test decomposes the integer-increment matrices, checks all support
-matchings, verifies the slot telescoping calculation at 22,864 marginal
-coordinates, and checks nesting, size and discrepancy on one selected
+the test decomposes the subinterval matrices, checks all support
+matchings, verifies the slot telescoping calculation at 68,176 marginal
+coordinates, and checks nesting, individual and aggregate sizes, and discrepancy on one selected
 atom per scenario with threshold 2/5. Expected: 16 scenarios and
-5,657 permutation atoms in total. These are finite checks, not Lean
+5,240 permutation atoms in total. These are finite checks, not Lean
 formalization or the proof for the continuum.
