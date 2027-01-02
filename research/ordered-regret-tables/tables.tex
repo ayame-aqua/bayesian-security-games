@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.93in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{123D55}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\pagestyle{myheadings}\markright{\small BUDGET-INDEXED EQUILIBRIA \quad / \quad Research draft}
+\newcommand{\head}[1]{\par{\large\bfseries\color{ink}#1}\par}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\pr}[2]{\href{https://github.com/ayame-aqua/bayesian-security-games/pull/#1}{#2}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}\Large Ordered equilibrium grids and short regret tables\end{center}
+A general existence and oracle reduction note. Sections 2 and 3 first prove the interim bound and then a separate ex ante bound by backward charging. Only the computational corollary depends on a single-budget algorithm.
+\head{1. Model and what a table promises}
+There are $m$ targets and $k$ attacker types with prior $p$. At budget $r$ the defender chooses $c\in[0,1]^m$ with $\sum_t c_t=r$. Type $i$ chooses a probability row $x_i$ with payoff $U_{it}(c)=a_{it}-b_{it}c_t$ at target $t$. Write
+\[
+ A_t=\sum_i p_i x_{it},\quad g_t=w_t A_t,\quad
+ V_i(c)=\max_t U_{it}(c),\quad V(c)=\sum_i p_i V_i(c).
+\]
+Assume $w,b\ge0$. After dropping constants the defender maximizes $g\cdot c$. Define
+\[
+ R_D=\max_{z\text{ feasible at }r} g\cdot(z-c),\quad
+ R_i=V_i(c)-x_i\cdot U_i(c),\quad R_A=\sum_i p_i R_i .
+\]
+We distinguish $e=\max(R_D,R_A)$ from the stronger interim criterion $\max(R_D,\max_i R_i)$. An exact node uses best replies even for zero-prior types. Write $B=\max b_{it}$, $G=\max w_t$, $H=\max(B,G)$. We use $e$ for ex ante error throughout unless stated otherwise. A piece is an interval on which the entire requested output is affine in $r$. All upper bounds give continuous tables with nondecreasing coverage. Uniform guarantees imply the corresponding normalized mean and $L^p$ guarantees. The principal bounds are:
+\begin{align*}
+ \text{Interim:}\quad &\max\{1,\lceil mH/(2\eta)\rceil\},\\
+ \text{Ex ante:}\quad &\max\{1,2\lceil (B+G)/\eta\rceil\}.
+\end{align*}
+Take the smaller bound for ex ante error. The second bound removes the number of sites from the piece count, not from the size of a strategy vector. Both are existence bounds for $\eta>0$. Section 4 gives a constructive version with constant-factor slack.
+
+\textbf{Implementing the budget.} For a monotone table, form a matrix with row $j$ equal to $c(j+1)-c(j)$ for $0\le j<m$. Row and column sums are one. Draw a permutation from a Birkhoff decomposition. At $r\in[j,j+1)$ cover its first $j$ sites and include its next site $t$ if a private uniform draw in $(0,1)$ is at most
+\[
+ [c_t(r)-c_t(j)]/[c_t(j+1)-c_t(j)].
+\]
+Only positive denominators occur. Earlier positions contribute $c_t(j)$ to the inclusion probability; the next adds the missing increment. At $m$ cover every site. This realizes the marginals and the exact count at integers. Reusing the draw couples the allocations monotonically. This coupling is not a repeated-game equilibrium when past draws or staffing levels are observed. See \pr{8}{the implementation supplement} for a batch version.
+
+\newpage
+\head{2. Ordered equilibria across budgets}
+\textbf{Lemma.} There is a nondecreasing equilibrium coverage selection on $[0,m]$. In particular $\|c(s)-c(r)\|_1=s-r$ for $r<s$. We do not assert continuity of the attacks.
+
+\textit{Proof.} First suppose all $p,w,b$ are positive. A node exists by the finite-game equilibrium theorem applied to the vertices of the strategy polytopes. A nonnegative defender threshold $\lambda$ satisfies
+\[
+ c_t>0\Rightarrow g_t\ge\lambda,\qquad c_t<1\Rightarrow g_t\le\lambda .
+\]
+Use $\max_t g_t$ at zero and zero at full coverage. For two profiles define $S=\{t:c_t^1>c_t^0\}$. If $x_i^1(S)>0$ then $x_i^0(S)=1$: a later best site in $S$ was strictly better than every outside site earlier. Consequently
+\[
+ \lambda_1\sum_{t\in S}1/w_t\le A^1(S)\le A^0(S)
+ \le\lambda_0\sum_{t\in S}1/w_t .
+\]
+Thus a higher threshold cannot give higher coverage anywhere. For equal positive thresholds all inequalities are tight. Every type's mass on $S$ is unchanged and is zero or one. If the reverse difference set $T$ is also nonempty we get disjoint nonempty type sets $I,J$ attached respectively to $S,T$, and
+\[
+ p(I)\sum_{t\in T}1/w_t=p(J)\sum_{t\in S}1/w_t .
+\]
+This is the balance obstruction in \href{https://www.cs.cmu.edu/~conitzer/gpt6interchangeability.pdf}{\emph{Interchangeability in Bayesian Security Games}, Theorem 4}. Here the compared budgets need not agree. Exclude these finitely many proper hyperplanes in the prior simplex. Positive-threshold profiles are now comparable, with direction set by their budgets.
+
+On a finite ordered grid, at the first selected zero threshold keep that attack and interpolate coverage to $\mathbf1$. All played sites are full, and unplayed actions cannot improve. This gives an exact ordered suffix. The preceding positive thresholds order correctly against its initial node.
+
+Approximate general parameters by positive ones avoiding the hyperplanes, using the same perturbed game throughout each grid. Compactness gives simultaneous limits on the grid. Best-response inequalities are closed, including rowwise optimality at prior zero. Finally take nested dyadic grids and a diagonal subsequence. On their union the ordered coverages are 1-Lipschitz in $\ell_1$ and extend continuously. At each remaining budget take a cluster point of attack witnesses along nearby grid points. Defender optimality passes to the limit since any feasible deviation can be adjusted by the budget difference in $\ell_1$. \hfill$\square$
+
+\newpage
+\head{3. Two interpolation rules}
+\textbf{Uniform grid (interim error).} Use ordered exact nodes. On an interval of length $h$, let $c^u=(1-u)c^0+uc^1$ and interpolate attacks with the same fraction. Every action payoff decreases by at most $Buh$ on the first part and $B(1-u)h$ on the second. The left response loses at most $Buh$ at the intermediate point, the right at most $B(1-u)h$. Mixing gives $R_i\le 2Bu(1-u)h$. At fixed left attacks, the defender's optimal value increases by at most $Guh$ and its attained value cannot decrease. At fixed right attacks the optimum cannot exceed its right value and the attained payoff falls by at most $G(1-u)h$. Convexity of defender regret in attacks gives $R_D\le 2Gu(1-u)h$. Thus $e\le Hh/2$, proving the first bound.
+
+\textbf{Backward partition (ex ante error).} The next proof uses positive slopes and positive priors first. Fix a right endpoint $s$, exact witness $x^s$ and an earlier point $r$. Define the charge
+\[
+ C(r,s)=V(c(r))-V(c(s))
+ +\sum_{t:c_t(s)=1}w_t A_t(x^s)(1-c_t(r)).
+\]
+Along the coverage chord between these nodes, simply using $x^s$ costs each side at most $C(r,s)$. Indeed the attacker best value is at most $V(c(r))$ and the played value at least $V(c(s))$. For the defender subtract the right threshold from all scores; this leaves feasible deviation gains unchanged. Positive residual scores occur only on full sites. Negative ones occur only on sites zero throughout the chord. The possible gain is therefore at most the displayed saturation term.
+
+\textit{Why the charges add to at most $B+G$.} The value drops telescope and total at most $B$. For the other term charge only sites that became full during this interval. A type playing any such site has a best payoff that can never fall again: the site stays full and other payoffs cannot increase. It cannot later play, at a later right endpoint, a site whose coverage rose strictly in that later interval. That site's earlier payoff would have exceeded the constant maximum. Each type therefore contributes at most $Gp_i$ over the entire partition.
+
+Move backward from $m$, taking the earliest $r$ with $C(r,s)\le\eta$. The charge is continuous in $r$ and zero at $s$. Every interval except possibly the last costs exactly $\eta$, so there are at most $\lceil(B+G)/\eta\rceil$ intervals. On each chord blend from the left to the right attack within the first $\min(h,\eta/H)$ budget units, then keep the right attack. The left attack costs at most $H$ times distance from the left node during this blend. Convexity gives continuity and the desired bound with two pieces per interval.
+
+\newpage
+\head{4. Computation and boundary cases}
+If $H=0$ one affine piece suffices. For $H>0$, approximate weak slopes, gains and priors by strictly positive data. For each perturbed game use tolerance $\eta'=\eta(B'+G')/(B+G)$, tending to $\eta$. The interval count is unchanged. Take subsequential limits of the ordered partition nodes, coverages and right attacks. For zero-length intervals discard their chords. At each surviving right node use its own limiting right attack; at the start use a limiting exact witness. Coincident nodes have identical limiting coverage, although their attacks can differ. The \emph{right-attack regret inequality} on every surviving chord passes to the limit directly, without taking limits of the full-site indicator. Rebuild each initial blend from the preceding retained witness using length $\min(h,\eta/H)$. This proves the stated bound for all nonnegative games.
+
+\textbf{A rational-budget oracle from an integer-budget oracle.} For noninteger rational $r$, let $\delta=\lceil r\rceil-r$. Halve the original priors, add a type of mass $1/2$, and use two new targets P and Z. Original types strictly prefer every old site to both new ones at every coverage (use a sufficiently low constant). The new type has payoff $\delta-c_P$ on P, zero on Z and $-2$ elsewhere. Set $w_P=G+1,w_Z=0$. Ask for budget $\lceil r\rceil$.
+
+If $c_P<\delta$, the new type plays P alone and its defender score strictly dominates every old score, forcing $c_P=1$, impossible. Thus the old budget is at most $r$. If equal, restricting gives an equilibrium. Otherwise either Z is positively covered or P is overfilled and unplayed. A covered zero-score site forces all positive-score sites full. With strictly positive old gains and priors all played old actions are therefore full. Raise old coverage to $r$ arbitrarily, keeping attacks fixed. Every such action remains optimal. This reduction needs zero gains and slopes only in the auxiliary instance, allowed by \href{https://shivakintali.github.io/papers/SecurityGames.pdf}{Kintali, Theorem 1.1}. Invoke that preprint for the integer solver only, converting utility to cost by negation. The reduction does not require a new bit-complexity analysis of its internal search.
+
+\newpage
+\head{5. A polynomial-size construction for rational data}
+Let the old data be strictly positive in $p,w,b$, and let $\eta>0$ be rational. Use one perturbed prior at every node. If $p_i=u_i/v_i$ and $w_t=s_t/t_t$ in lowest terms, set
+\[
+ P=\prod_i v_i,\quad Q=\prod_t s_t,\quad
+ C=1+2PQ\sum_t 1/w_t.
+\]
+This is an integer. Take $\tau=2^{-q}$ with $q\ge1$ minimal such that $\tau\le\min(1/(4C),\eta/(8G),1/2)$. Normalize $p_i+\tau^i$, starting at $i=1$. In every forbidden balance equation the normalization cancels. Multiplication by $PQ$ gives integer coefficients of absolute value at most $C$. A coefficient indexed by a member of $I$ is strictly positive. After removing the lowest power of $\tau$, the nonzero constant dominates the tail since $C\tau/(1-\tau)<1$. No enumeration of hyperplanes is needed.
+\[
+ \|p'-p\|_1\le 2\sum_i\tau^i\le4\tau.
+\]
+For any feasible defender deviation the per-type payoff difference has absolute value at most $G$. Thus changing back costs at most $\eta/2$ in defender regret. Attacker best responses are unaffected by the prior.
+
+\textbf{Construction A.} Use $M=\max(1,\lceil mH/\eta\rceil)$ equal intervals for the perturbed game, hence interim error $\eta/2$. At most $M-1$ integer-oracle calls suffice: the endpoint coverages are forced and attacks are direct. After a zero threshold use the ordered suffix. The final interim error is at most $\eta$.
+
+\textbf{Construction B.} For a shorter ex ante output use $M=\max(1,\lceil4m(B+G)/\eta\rceil)$ instead, with at most $M-1$ calls. In the backward charge use the \emph{original} prior in $V$ and the perturbed prior in $A$. The two sums still telescope or charge each type only once, respectively. Right responses are individually optimal at their own nodes for either prior. Compute the earliest grid node with charge at most $\eta/2$. Extending by one grid step increases charge by at most $(B+G)m/M\le\eta/4$. Thus a step is always possible and each nonfinal interval costs strictly more than $\eta/4$. Blend over $\min(h,\eta/(2H))$. The defender regret for the perturbed prior and the ex ante attacker regret for the original prior are at most $\eta/2$. Restoring the defender prior gives the desired error in at most $2\lceil4(B+G)/\eta\rceil$ pieces.
+
+For input bit length $L$ including tolerance, $q=O(L+\log m)$ and perturbed entries require $O(L+kq)$ bits using the common denominator. With $L'$ the largest expanded oracle input length, $L'=\mathrm{poly}(L+\log M)$. Using the preprint's deterministic bit bound, each output number has at most $\widetilde O((L')^4)$ bits before postprocessing. Sums, residual fills and rational interpolation retain polynomial bit lengths. The node table uses $O(Mmk)$ rationals, computed in time polynomial in $L$ and $M$, not necessarily in $\log(1/\eta)$.
+
+\paragraph{Scope.} The balance identity is prior work; this note does not claim priority. The cross-budget argument and uniform interpolation build on the author's supplied proof sketch. AI assistance was used in deriving and checking the extensions, notably the backward partition and rational-budget reduction. The arguments are analytical; finite tests do not replace them.
+\end{document}
