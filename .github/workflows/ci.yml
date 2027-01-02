@@ -14,8 +14,8 @@ jobs:
         with:
           auto-config: true
           use-github-cache: true
-      - name: Check zero sorry tokens
-        run: python -c "import pathlib, re, sys; s = re.sub(r'/-.*?-/', '', pathlib.Path('BayesianSecurityGames.lean').read_text(encoding='utf-8'), flags=re.S); s = re.sub(r'--.*', '', s); sys.exit(1 if re.search(r'\bsorry\b|\badmit\b|\baxiom\b', s) else 0)"
+      - name: Check Lean proofs and declaration dependencies
+        run: lake env python scripts/check_lean_axioms.py
 
   python-exact:
     runs-on: ubuntu-latest
@@ -28,7 +28,11 @@ jobs:
         run: pip install numpy mpmath
       - name: Run exact Fraction, homotopy, and dual central-path verifiers
         run: |
+          python scripts/verify_degeneracies.py
+          python scripts/verify_interval_bisection.py
           python scripts/verify_exact_rational_Gd.py
+          python scripts/verify_budget_tracking.py
+          python scripts/verify_tracking_windows.py
           python scripts/verify_exp_security_game.py
           python scripts/verify_polytime_rank1_plus_col.py
           python scripts/test_true_norm_ipm.py

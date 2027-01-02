@@ -1,5 +1,5 @@
 name = "bayesian_security_games"
-defaultTargets = ["BayesianSecurityGames"]
+defaultTargets = ["BayesianSecurityGames", "BayesianTracking"]
 
 [leanOptions]
 autoImplicit = false
@@ -12,3 +12,6 @@ rev = "v4.33.1"
 
 [[lean_lib]]
 name = "BayesianSecurityGames"
+
+[[lean_lib]]
+name = "BayesianTracking"

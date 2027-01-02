@@ -1,6 +1,6 @@
 """
 Generate dense continuous central-path trajectory data for H_3^{bud} (compact variant, d=3)
-to plot Figure 3 in main.tex:
+to plot Figure 4 in main.tex:
   - Top panel: c_{T_G}(-ln eta) smoothly sweeping [1/4, 3/4]
   - Bottom panel: X_{theta_0, 1}(-ln eta) oscillating 2^3 = 8 times between 0 and 1,
     alongside (c_2 - c_3) / eps_G oscillating 2^2 = 4 times between < 1 and > 3.

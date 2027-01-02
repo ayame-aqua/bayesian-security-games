@@ -1,9 +1,10 @@
 """
-Head-to-head comparison on the LITERAL exponential homotopy family G_d
-(Section 4.2: C_byp = -2^d, D = 2^{d+2}, eps = 1 / (32 m * 2^d * D^2), exact 0-cost edges)
-at both the bidirectional integer midpoint budget r = d + 1 = m / 2 and r = m - 1:
-  - Exact two-phase lambda-homotopy (Algorithm 1): grows as Theta(2^d) pivots;
-  - Adaptive M-matrix entropic log-barrier IPM: solves G_d in O(d) outer steps.
+Compare the historical two-phase homotopy experiment and an adaptive
+entropic interior-point method on the literal G_d games in Section 4.2.
+The rational pivot experiment perturbs only the priors. The revised
+general algorithm also perturbs intercepts. Table 3 reports measurements
+for d = 1,...,9 at budgets r = d + 1 and r = m - 1. These finite samples
+do not establish asymptotic iteration bounds.
 """
 
 import os
@@ -16,6 +17,9 @@ from verify_exp_security_game import solve_two_phase_homotopy_exact
 
 
 def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
+    """Return the corrected endpoint and work counts, raising on incomplete runs."""
+    if not np.isfinite(eta_end) or eta_end <= 0:
+        raise ValueError("eta_end must be positive and finite")
     k, m = a.shape
     w_scale = float(np.mean(w))
     w_n = w / w_scale
@@ -93,6 +97,12 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         return c_v, lam_v, X, logX, its, (max(float(np.max(np.abs(F))), abs(G)) < 1e-8)
 
     c, lam, X, logX, tot_newt, ok = correct(c, lam, eta)
+    if not ok:
+        # Allow one more Newton batch at the initial barrier before any predictor.
+        c, lam, X, logX, extra, ok = correct(c, lam, eta)
+        tot_newt += extra
+        if not ok:
+            raise RuntimeError(f"Initial IPM correction failed after retry at eta={eta:g}")
     max_kappa = 0.0
     outer_steps = 0
 
@@ -106,8 +116,8 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         rhs[:m] = -eta_dF
         try:
             tan = np.linalg.solve(M, rhs)
-        except np.linalg.LinAlgError:
-            break
+        except np.linalg.LinAlgError as exc:
+            raise RuntimeError(f"IPM tangent solve failed at step {outer_steps}, eta={eta:g}") from exc
         dc_unit = -tan[:m]
         dlam_unit = -tan[m]
 
@@ -129,8 +139,12 @@ def solve_ipm_true_norm(r, w, p, a, b, eta_end=1e-7, max_outer=400):
         tot_newt += it_c
         eta = eta_next
         if not ok_c:
-            break
+            raise RuntimeError(f"IPM correction failed at step {outer_steps}, eta={eta:g}")
 
+    if eta > eta_target:
+        raise RuntimeError(
+            f"IPM step limit reached after {outer_steps} steps at eta={eta:g}, target={eta_target:g}"
+        )
     return c, X, lam * w_scale, outer_steps, tot_newt, max_kappa
 
 
@@ -155,7 +169,7 @@ def build_literal_Gd_float(d):
 
 
 if __name__ == "__main__":
-    print("=== LITERAL G_d COMPARISON (r = d + 1 midpoint & r = m - 1): EXACT HOMOTOPY vs. M-MATRIX IPM ===")
+    print("=== LITERAL G_d COMPARISON (r = d + 1 midpoint & r = m - 1) PRIOR-ONLY HOMOTOPY vs. M-MATRIX IPM ===")
     for d in range(1, 10):
         m, k, w_q, p_q, a_q, b_q, *_ = build_literal_Gd_rational(d)
         _, _, w, p, a, b, eps = build_literal_Gd_float(d)

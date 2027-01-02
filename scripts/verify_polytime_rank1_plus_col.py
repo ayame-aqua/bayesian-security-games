@@ -1,10 +1,10 @@
 """
-Exact rational implementation of Theorem 5.1(2) (Rank-1 + Single Perturbed Column)
-via exact min-cost flow dual of LP(lambda, c_T) and nested 1D binary search,
-demonstrating the unconditional polynomial-time vs. exponential-homotopy separation
-on the LITERAL Section 4.2 game family G_d (d = 1..8, r = d + 1).
+Exact rational checks for the single-column algorithm on G_d at r = d + 1.
 
-Zero external dependencies (pure Python + fractions.Fraction, zero floating-point error).
+For d = 1,...,6 the script uses a min-cost-flow dual oracle, fixed bisection
+limits and exact verification of the returned BNE. The general interval
+oracle and input-dependent denominator bounds are proved in Section 5.
+Only reporting converts a rational value to a floating-point approximation.
 """
 
 import os

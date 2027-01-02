@@ -1469,7 +1469,7 @@ lemma atkBR_sum_le {F : Type*} [Field F] [LinearOrder F] [IsStrictOrderedRing F]
   linarith
 
 set_option maxHeartbeats 600000 in
-/-- **Theorem 4.3 (Budget-Parametric Universal Support-Flip Theorem — Branch-Selection Free!)**:
+/-- **Theorem 4.3 (Branch-independent checkpoint estimate)**:
 For EVERY `d : ℕ`, EVERY `j ≤ 2^d`, and EVERY Bayes–Nash equilibrium `(c, x)` of `expGame F d`
 at total coverage budget `r_j = ∑ v, expCov F d j v` (regardless of equilibrium branch or tie-breaking!),
 we have `IsLambdaBNE (expGame F d) 1 c x`, `∀ v, 0 < c v ∧ c v < 1`, and
@@ -2204,12 +2204,12 @@ theorem continuous_ordered_checkpoints_ivt :
       · have hj_last : j = lastIdx := Fin.ext (by dsimp [lastIdx]; omega)
         rw [hj_last]; exact hsL_eq
 
-/-- **Theorem 4.3 (End-to-End Real Continuous Budget-Homotopy Flip Lower Bound)**:
+/-- **Theorem 4.3 (Ordered checkpoints for continuous budget paths)**:
 For every `d ≥ 2` and ANY continuous real BNE path `(c_path, x_path)` of `expGame ℝ d` on `[0, 1]`
 whose total coverage budget starts at `≤ 0` and reaches `≥ m - 1 = 2d + 1`, there exist `2^d + 1`
 strictly increasing times `0 < s_0 < ... < s_{2^d} < 1` along which the base attacker coordinate
 `x_path (s_j) 0 1` alternates within `1/4` of `0` (even `j`) and `1` (odd `j`), forcing discrete
-total variation at least `(1/2) * 2^d` and at least `2^d` active-support flips. -/
+total variation at least `(1/2) * 2^d`. The manuscript separately uses transportation integrality to deduce exact support changes. -/
 theorem expGame_continuous_homotopy_flips (d : ℕ) (hd : 2 ≤ d)
     (c_path : ℝ → Fin (2 * d + 2) → ℝ)
     (x_path : ℝ → Fin (4 * d + 2) → Fin (2 * d + 2) → ℝ)

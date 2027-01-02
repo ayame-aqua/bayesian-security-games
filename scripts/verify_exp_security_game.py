@@ -1,16 +1,10 @@
 """
-Exact rational Two-Phase lambda-Homotopy (Algorithm 1) verification on the LITERAL
-game family G_d (C_byp = -2^d, D = 2^{d+2}, eps = 1 / (32 m * 2^d * D^2), exact 0-cost edges)
-using 100% exact fractions.Fraction arithmetic and geometric prior perturbation
-  p_tilde[theta] = (p[theta] + eta^{theta+1}) / (1 + sum_j eta^{j+1}).
-
-Certifies every invariant of Algorithm 1 and Theorem 3.1 across all pivots:
-  - Every forest component contains at most one draining target outside B;
-  - At most one blocked component K subseteq B exists at any lambda > 0;
-  - Every tree edge inside a blocked component carries strictly positive flow f_e > 0;
-  - Every Phase-A cycle pivot has strictly contracting gain Gamma(C^+) < 1, pushes
-    strictly positive flow delta > 0, has a unique leaving edge, and strictly decreases Psi(f);
-  - Exact rational BNE conditions hold at termination for both r = d + 1 and r = m - 1.
+Historical two-phase pivot experiment for the literal games G_d.
+Both budgets use exact fractions and a geometric perturbation of priors.
+The assertions check selected pivot invariants and terminal optimality
+for the perturbed instances in Table 2. The general algorithm in Section 3
+also perturbs intercepts and solves a recovery LP. The script does neither
+automatically. See verify_degeneracies.py for the simultaneous saturation test.
 """
 
 import os
@@ -23,7 +17,7 @@ from verify_exact_rational_Gd import build_literal_Gd_rational
 
 
 def solve_two_phase_homotopy_exact(m, k, w, p_orig, a, b, r_target, eta_pert=None):
-    """Run Algorithm 1 in exact rational arithmetic under prior perturbation eta_pert."""
+    """Use the supplied intercepts and perturb priors by powers of eta_pert."""
     if eta_pert is None:
         eta = Fraction(1, 1 << (24 + 2 * (m + k)))
     else:

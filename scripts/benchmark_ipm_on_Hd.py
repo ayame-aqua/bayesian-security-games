@@ -1,17 +1,9 @@
 """
-Direct head-to-head benchmark of the adaptive arc-tracking M-matrix IPM
-(exact same tangent-predictor step controller as Table 2 / test_true_norm_ipm.py:
-kappa = max(kappa_soft, kappa_bar), delta = min(0.5, 0.5 / kappa))
-on the compact integer-budget oscillating family H_d^{bud} (d = 1..4) across
-the launch window [eta_lo, eta_hi] (where eta_hi / eta_lo = 200).
-
-Demonstrates empirically:
-  1. The adaptive arc-tracking IPM (which solved G_d in <= 32 outer steps in Table 2)
-     suffers exponential outer-step growth and massive tangent stiffness max(kappa)
-     across [eta_lo, eta_hi] on H_d^{bud}, mirroring Corollaries 7.5 & 7.8.
-  2. By contrast, discontinuous geometric cooling (eta <- eta / 2 with multi-step
-     damped Newton re-centering) crosses the factor-200 window in 8 outer steps
-     without tracking intermediate oscillations (Remarks 7.6 & 7.9).
+Compare adaptive continuation and geometric halving on the compact H_d
+sweep for d = 1,...,4. The endpoint parameters come from the sink
+coverages 0.22 and 0.78. The factor-200 guarantee in the manuscript
+concerns the literal family. Each run reports its measured ratio, Newton
+work, transitions and convergence flag. Interpret failed trials separately.
 """
 
 import os
